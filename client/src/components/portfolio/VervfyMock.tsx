@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Heart, ListMusic, Mic2, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, Volume2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const QUEUE = [
   { title: "Night Drive", artist: "Neon Coast", len: "3:42", hue: 205 },
@@ -74,9 +74,11 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
   const [progress, setProgress] = useState(38);
   const current = QUEUE[track];
   const reduce = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { margin: "200px" });
 
   useEffect(() => {
-    if (!playing || reduce) return;
+    if (!playing || reduce || !inView) return;
     const id = setInterval(() => {
       setProgress((p) => {
         if (p >= 100) {
@@ -87,7 +89,7 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
       });
     }, 120);
     return () => clearInterval(id);
-  }, [playing, reduce]);
+  }, [playing, reduce, inView]);
 
   const next = () => {
     setTrack((t) => (t + 1) % QUEUE.length);
@@ -95,7 +97,7 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
   };
 
   return (
-    <div className={cn("flex h-full flex-col gap-4 p-4 sm:p-5", className)}>
+    <div ref={rootRef} className={cn("flex h-full flex-col gap-4 p-4 sm:p-5", className)}>
       {/* window header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
@@ -122,14 +124,14 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
               exit={{ opacity: 0, scale: 0.94, rotate: 3 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             >
-              <AlbumArt hue={current.hue} spinning={playing} />
+              <AlbumArt hue={current.hue} spinning={playing && inView} />
             </motion.div>
           </AnimatePresence>
         </div>
 
         <div className="flex min-w-0 flex-col">
-          <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            <Mic2 className="h-3 w-3 text-signal" /> synced lyrics
+          <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+            <Mic2 className="h-3 w-3" /> Synced lyrics
           </div>
           <div className="space-y-1.5 text-[11px] leading-tight">
             <p className="text-white/35">city lights are calling me home</p>
@@ -210,7 +212,7 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
                       height: h * 30,
                       transformOrigin: "bottom",
                       transformBox: "fill-box",
-                      animation: reduce || !playing ? undefined : `viz ${0.6 + (i % 7) * 0.09}s ease-in-out ${i * 0.02}s infinite alternate`,
+                      animation: reduce || !playing || !inView ? undefined : `viz ${0.6 + (i % 7) * 0.09}s ease-in-out ${i * 0.02}s infinite alternate`,
                     }}
                   />
                 ))}
@@ -227,7 +229,7 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
                 <div className="h-full w-2/3 rounded-full bg-white/40" />
               </div>
             </div>
-            <Equalizer bars={6} playing={playing} />
+            <Equalizer bars={6} playing={playing && inView} />
           </div>
         </div>
       )}

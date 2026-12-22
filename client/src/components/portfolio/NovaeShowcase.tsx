@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useState, type ComponentType } from "react";
-import { GlowCard, Reveal, TechPill } from "./Primitives";
+import { Panel, Rise, Tag } from "./Primitives";
 
 type AppId = "browse" | "sound" | "files" | "calendar" | "calc" | "text" | "code" | "settings";
 
@@ -39,8 +39,8 @@ const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
     <div className="p-4">
       <div className="rounded-lg bg-white/5 px-3 py-1.5 font-mono text-[11px] text-muted-foreground">novae://home</div>
       <div className="mt-4 grid grid-cols-3 gap-2">
-        {["Novae", "Vervfy", "GitHub", "MDN", "Arch Wiki", "Hacker News"].map((s) => (
-          <div key={s} className="rounded-lg border border-white/5 bg-gradient-to-br from-signal/10 to-transparent p-3 text-xs text-white/80">{s}</div>
+        {["Novae", "Vervfy", "GitHub", "MDN", "Arch Wiki", "HN"].map((s) => (
+          <div key={s} className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2.5 text-xs leading-tight text-white/80">{s}</div>
         ))}
       </div>
     </div>
@@ -135,15 +135,11 @@ function NovaeDesktop() {
   return (
     <div className="relative aspect-[16/10.5] w-full select-none overflow-hidden rounded-[inherit] bg-[radial-gradient(120%_90%_at_20%_0%,#1d3a7a_0%,#0b1222_45%,#02030a_100%)]">
       {/* aurora */}
-      <motion.div
-        className="absolute -left-1/4 top-1/3 h-[60%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(92,200,255,0.35),transparent)] blur-2xl"
-        animate={{ x: [0, 60, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-      />
+      <div className="absolute -left-1/4 top-1/3 h-[60%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(92,200,255,0.28),transparent)]" />
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:28px_28px] opacity-40" />
 
       {/* menu bar */}
-      <div className="relative z-20 flex h-7 items-center justify-between border-b border-white/5 bg-black/40 px-3 font-mono text-[10px] text-white/80 backdrop-blur-md">
+      <div className="relative z-20 flex h-7 items-center justify-between border-b border-white/5 bg-black/40 px-3 text-[11px] text-white/80">
         <div className="flex items-center gap-3">
           <span className="text-signal">◆</span>
           <span>{app?.name ?? "Finder"}</span>
@@ -166,7 +162,7 @@ function NovaeDesktop() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="absolute left-1/2 top-[14%] z-10 w-[62%] max-w-[320px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+            className="absolute left-1/2 top-[13%] z-10 h-[248px] w-[64%] max-w-[330px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/15 bg-[#0d1524] shadow-[0_24px_60px_rgba(0,0,0,0.7)]"
           >
             <div className="flex h-8 items-center gap-1.5 border-b border-white/5 px-3">
               <button onClick={() => setOpen(null)} aria-label="Close" className="h-3 w-3 rounded-full bg-[#ff5f57]" />
@@ -177,7 +173,7 @@ function NovaeDesktop() {
                 {app.name}
               </span>
             </div>
-            <div className="max-h-[220px] min-h-[150px] overflow-hidden">{WINDOW_CONTENT[app.id]}</div>
+            <div className="h-[216px] overflow-hidden">{WINDOW_CONTENT[app.id]}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -215,62 +211,43 @@ function NovaeDesktop() {
 
 export function NovaeShowcase() {
   return (
-    <section className="container relative z-10 py-28 md:py-36">
-      <div id="novae" className="scroll-mt-28 grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
-        <Reveal className="order-2 lg:order-1">
-          <GlowCard radius={24} tilt={false} innerClassName="bg-black">
+    <section className="container relative z-10 py-24 md:py-32">
+      <div id="novae" className="grid scroll-mt-28 items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+        <Rise className="order-2 lg:order-1">
+          <Panel className="overflow-hidden bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
             <NovaeDesktop />
-          </GlowCard>
-          <p className="label-mono mt-4 text-center">Click the dock. Drag the window.</p>
-        </Reveal>
+          </Panel>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Try it: open an app from the dock, drag its window.
+          </p>
+        </Rise>
 
         <div className="order-1 lg:order-2">
-          <Reveal>
-            <div className="mb-6 flex items-center gap-4">
-              <span className="label-mono text-signal">03 / Featured</span>
-              <span className="h-px flex-1 bg-gradient-to-r from-signal/40 to-transparent" />
-            </div>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <h2 className="font-display text-6xl font-semibold leading-none tracking-tight text-white sm:text-7xl md:text-8xl">
-              Novae<span className="text-signal">-</span>OS
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
-              A functional desktop environment that lives in a browser tab. Boot animation, login,
-              a real window manager — drag, resize, minimize — a dock, a menu bar, and eight working
-              apps, all in pure HTML, CSS and JavaScript.
-            </p>
-          </Reveal>
-          <Reveal delay={0.15}>
-            <ul className="mt-8 grid max-w-lg grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-white/70">
-              {["Window manager", "Dock & menu bar", "Boot + login", "Novae Browse", "Novae Sound", "Novae Files", "Novae Code (live preview)", "Themes & wallpapers"].map((f) => (
-                <li key={f} className="flex items-center gap-2">
-                  <span className="h-1 w-1 rounded-full bg-signal shadow-[0_0_8px_#5cc8ff]" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {["HTML", "CSS", "JavaScript", "ES Modules", "No build step", "localStorage"].map((s) => (
-                <TechPill key={s}>{s}</TechPill>
-              ))}
-            </div>
-          </Reveal>
-          <Reveal delay={0.25}>
-            <a
-              href="https://github.com/samvitorsilva/Novae-OS"
-              target="_blank"
-              rel="noreferrer"
-              className="group mt-10 inline-flex items-center gap-2 rounded-full border border-white/10 px-5 py-2.5 text-sm text-white transition-colors hover:border-signal/40 hover:bg-signal/[0.06]"
-            >
-              <Github className="h-4 w-4" /> View on GitHub
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
-          </Reveal>
+          <h2 className="font-display text-5xl font-semibold leading-none tracking-[-0.03em] text-white sm:text-6xl">
+            Novae-OS
+          </h2>
+          <p className="mt-3 text-lg text-muted-foreground">
+            A desktop environment for the browser, after macOS Tahoe and Arch Linux
+          </p>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-white/75">
+            Boot animation, login, a window manager that drags, resizes and minimizes, a dock and a
+            menu bar, plus eight working apps: Browse, Sound, Files, Calendar, Calculator, Text,
+            Code and Settings. Pure HTML, CSS and JavaScript, no build step.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {["HTML", "CSS", "JavaScript", "ES Modules", "localStorage"].map((s) => (
+              <Tag key={s}>{s}</Tag>
+            ))}
+          </div>
+          <a
+            href="https://github.com/samvitorsilva/Novae-OS"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-10 inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-white"
+          >
+            <Github className="h-4 w-4" /> View on GitHub
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { About } from "@/components/portfolio/About";
-import { GridBackground, Spotlight } from "@/components/portfolio/Background";
+import { GridBackground } from "@/components/portfolio/Background";
 import { Contact } from "@/components/portfolio/Contact";
 import { FeatureExplorer } from "@/components/portfolio/FeatureExplorer";
 import { GitHubActivity } from "@/components/portfolio/GitHubActivity";
@@ -12,7 +12,6 @@ export default function Home() {
   return (
     <div className="relative min-h-screen">
       <GridBackground />
-      <Spotlight />
       <Nav />
       <main className="relative z-10">
         <Hero />

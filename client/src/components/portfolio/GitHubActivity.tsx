@@ -1,6 +1,5 @@
-import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
-import { ArrowUpRight, GitBranch, Star } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   describeEvent,
@@ -12,11 +11,10 @@ import {
   type GhRepo,
   type GhUser,
 } from "@/lib/github";
-import { GlowCard, Reveal, SectionHeading } from "./Primitives";
+import { Panel, SectionTitle } from "./Primitives";
 
-const LEVEL_BG = ["rgba(92,200,255,0.06)", "rgba(92,200,255,0.25)", "rgba(92,200,255,0.45)", "rgba(92,200,255,0.7)", "#5cc8ff"];
+const LEVEL_BG = ["rgba(92,200,255,0.05)", "rgba(92,200,255,0.22)", "rgba(92,200,255,0.42)", "rgba(92,200,255,0.68)", "#5cc8ff"];
 
-/** Fallback: derive a day grid from public events when the contributions API is unavailable. */
 function contributionsFromEvents(events: GhEvent[]): ContributionDay[] {
   const counts = new Map<string, number>();
   for (const e of events) {
@@ -31,36 +29,38 @@ function contributionsFromEvents(events: GhEvent[]): ContributionDay[] {
     d.setDate(today.getDate() - i);
     const key = d.toISOString().slice(0, 10);
     const count = counts.get(key) ?? 0;
-    const level = Math.min(4, Math.ceil(count / 2)) as ContributionDay["level"];
-    days.push({ date: key, count, level: count === 0 ? 0 : level });
+    days.push({ date: key, count, level: count === 0 ? 0 : (Math.min(4, Math.ceil(count / 2)) as ContributionDay["level"]) });
   }
   return days;
 }
 
 function ContributionGrid({ days }: { days: ContributionDay[] }) {
-  const weeks: ContributionDay[][] = [];
-  // align start to Sunday
+  const weeks: (ContributionDay | null)[][] = [];
   const first = days[0] ? new Date(days[0].date + "T00:00:00") : new Date();
-  const pad = first.getDay();
-  const padded = [...Array.from({ length: pad }, () => null), ...days] as (ContributionDay | null)[];
-  for (let i = 0; i < padded.length; i += 7) weeks.push(padded.slice(i, i + 7) as ContributionDay[]);
+  const padded: (ContributionDay | null)[] = [
+    ...Array.from({ length: first.getDay() }, () => null),
+    ...days,
+  ];
+  for (let i = 0; i < padded.length; i += 7) weeks.push(padded.slice(i, i + 7));
 
   return (
-    <div className="overflow-x-auto pb-1">
-      <div className="flex gap-[3px]" style={{ minWidth: weeks.length * 13 }}>
+    <motion.div
+      className="overflow-x-auto"
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <div className="flex gap-[3px]" style={{ width: weeks.length * 13 }}>
         {weeks.map((w, wi) => (
           <div key={wi} className="flex flex-col gap-[3px]">
             {Array.from({ length: 7 }).map((_, di) => {
               const d = w[di];
               return (
-                <motion.span
+                <span
                   key={di}
-                  title={d ? `${d.count} on ${d.date}` : ""}
-                  initial={{ opacity: 0, scale: 0.4 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: Math.min(1.2, wi * 0.012 + di * 0.01) }}
-                  className={cn("h-[10px] w-[10px] rounded-[2px]", d?.level === 4 && "shadow-[0_0_8px_#5cc8ff]")}
+                  title={d ? `${d.count} contributions on ${d.date}` : undefined}
+                  className="h-[10px] w-[10px] rounded-[2px]"
                   style={{ background: d ? LEVEL_BG[d.level] : "transparent" }}
                 />
               );
@@ -68,35 +68,35 @@ function ContributionGrid({ days }: { days: ContributionDay[] }) {
           </div>
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-function RepoCard({ repo }: { repo: GhRepo }) {
+function RepoRow({ repo }: { repo: GhRepo }) {
   return (
-    <a href={repo.html_url} target="_blank" rel="noreferrer" className="block h-full">
-      <GlowCard tilt={false} innerClassName="flex h-full flex-col p-5">
-        <div className="flex items-start justify-between">
-          <p className="font-display text-lg font-semibold text-white">{repo.name}</p>
-          <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-signal" />
-        </div>
-        <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted-foreground">{repo.description ?? "No description."}</p>
-        <div className="mt-5 flex items-center gap-4 font-mono text-[11px] text-muted-foreground">
-          {repo.language && (
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-signal" /> {repo.language}
-            </span>
-          )}
-          <span className="flex items-center gap-1"><Star className="h-3 w-3" /> {repo.stargazers_count}</span>
-          <span className="ml-auto">pushed {timeAgo(repo.pushed_at)}</span>
-        </div>
-      </GlowCard>
+    <a
+      href={repo.html_url}
+      target="_blank"
+      rel="noreferrer"
+      className="group flex items-start justify-between gap-6 border-t border-white/[0.06] py-5 transition-colors first:border-t-0"
+    >
+      <div className="min-w-0">
+        <p className="font-medium text-white transition-colors group-hover:text-signal">{repo.name}</p>
+        <p className="mt-1 max-w-xl text-sm text-muted-foreground">{repo.description ?? "No description."}</p>
+      </div>
+      <span className="shrink-0 pt-0.5 text-[13px] text-muted-foreground">{repo.language ?? "—"}</span>
+      <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
     </a>
   );
 }
 
 export function GitHubActivity() {
-  const [data, setData] = useState<{ user: GhUser | null; repos: GhRepo[]; events: GhEvent[]; contributions: ContributionDay[] | null } | null>(null);
+  const [data, setData] = useState<{
+    user: GhUser | null;
+    repos: GhRepo[];
+    events: GhEvent[];
+    contributions: ContributionDay[] | null;
+  } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -111,85 +111,72 @@ export function GitHubActivity() {
     if (data.contributions && data.contributions.length > 0) return data.contributions;
     return contributionsFromEvents(data.events);
   }, [data]);
-
   const total = days.reduce((a, d) => a + d.count, 0);
 
   return (
-    <section className="container relative z-10 py-28 md:py-36">
-      <SectionHeading
-        id="github"
-        index="05"
-        eyebrow="Live from GitHub"
-        title={<>Always <span className="text-signal-gradient italic">committing.</span></>}
-        description="Pulled live from the public GitHub API — repositories, contributions and the latest activity."
-      />
+    <section className="container relative z-10 py-24 md:py-32">
+      <SectionTitle id="github" title="On GitHub">
+        <p>Live from the public GitHub API.</p>
+      </SectionTitle>
 
-      <div className="grid gap-8 md:grid-cols-[180px_1fr]">
-        <div className="hidden md:block" />
-        <div className="grid gap-6">
-          <Reveal>
-            <GlowCard tilt={false} innerClassName="p-6 sm:p-8">
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="label-mono">Contributions · last 365 days</p>
-                  <p className="mt-2 font-display text-4xl font-semibold text-white">
-                    {data ? total.toLocaleString() : "—"}
-                    <span className="ml-2 text-base font-normal text-muted-foreground">
-                      from {data?.user?.public_repos ?? "—"} public repos
-                    </span>
-                  </p>
-                </div>
-                <a
-                  href={`https://github.com/${GITHUB_USER}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 font-mono text-[12px] text-signal hover:underline"
-                >
-                  @{GITHUB_USER} <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-              {data ? (
-                <ContributionGrid days={days} />
-              ) : (
-                <div className="h-[84px] animate-pulse rounded-lg bg-white/[0.03]" />
-              )}
-              <div className="mt-4 flex items-center justify-end gap-1.5 font-mono text-[10px] text-muted-foreground">
-                less {LEVEL_BG.map((c, i) => <span key={i} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: c }} />)} more
-              </div>
-            </GlowCard>
-          </Reveal>
-
-          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {(data?.repos ?? []).slice(0, 4).map((r, i) => (
-                <Reveal key={r.name} delay={i * 0.06}>
-                  <RepoCard repo={r} />
-                </Reveal>
-              ))}
-              {!data && <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />}
-            </div>
-
-            <Reveal delay={0.1}>
-              <GlowCard tilt={false} innerClassName="h-full p-6">
-                <p className="label-mono mb-4 flex items-center gap-2">
-                  <GitBranch className="h-3.5 w-3.5 text-signal" /> Recent activity
-                </p>
-                <ul className="space-y-3">
-                  {(data?.events ?? []).slice(0, 6).map((e) => (
-                    <li key={e.id} className="flex gap-3 text-[13px]">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-signal/70" />
-                      <div className="min-w-0">
-                        <p className="truncate text-white/80">{describeEvent(e)}</p>
-                        <p className="font-mono text-[10px] text-muted-foreground">{timeAgo(e.created_at)}</p>
-                      </div>
-                    </li>
-                  ))}
-                  {!data && <li className="h-40 animate-pulse rounded-lg bg-white/[0.03]" />}
-                </ul>
-              </GlowCard>
-            </Reveal>
-          </div>
+      <Panel className="p-6 sm:p-8">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+          <p className="text-[15px] text-white">
+            {data ? (
+              <>
+                <span className="font-semibold">{total.toLocaleString()}</span> contributions in the last
+                365 days
+              </>
+            ) : (
+              "Loading contributions…"
+            )}
+          </p>
+          <a
+            href={`https://github.com/${GITHUB_USER}`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-white"
+          >
+            @{GITHUB_USER} <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
+        {data ? (
+          <ContributionGrid days={days} />
+        ) : (
+          <div className="h-[84px] animate-pulse rounded bg-white/[0.03]" />
+        )}
+        <div className="mt-3 flex items-center justify-end gap-1 text-[13px] text-muted-foreground">
+          Less
+          {LEVEL_BG.map((c, i) => (
+            <span key={i} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: c }} />
+          ))}
+          More
+        </div>
+      </Panel>
+
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]">
+        <Panel className="px-6 py-2 sm:px-8">
+          {(data?.repos ?? []).map((r) => (
+            <RepoRow key={r.name} repo={r} />
+          ))}
+          {!data && <div className="h-32 animate-pulse rounded bg-white/[0.03]" />}
+        </Panel>
+
+        <Panel className="p-6 sm:p-8">
+          <p className="mb-4 text-sm text-muted-foreground">Recent activity</p>
+          <ul className="space-y-3.5">
+            {(data?.events ?? []).slice(0, 6).map((e) => (
+              <li key={e.id} className="flex gap-3">
+                <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-signal" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm text-white/80">{describeEvent(e)}</p>
+                  <p className="text-[13px] text-muted-foreground">{timeAgo(e.created_at)}</p>
+                </div>
+              </li>
+            ))}
+            {!data && <li className="h-32 animate-pulse rounded bg-white/[0.03]" />}
+          </ul>
+        </Panel>
       </div>
     </section>
   );

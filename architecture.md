@@ -34,3 +34,6 @@ Static Vite + React 19 + Tailwind 4 SPA (`client/src`), no server/database. Entr
 **Wordmark & Logo**: "SV" monogram as a hexagonal chip with an inner waveform glyph, signal-blue glow, followed by "sam.silva" in mono lowercase.
 
 **Signature Brand Color**: Signal Blue `#5CC8FF`.
+
+## Revision 2 — quiet redesign (after Impeccable critique)
+Mode: Experience (portfolio) — the artifact leads, the interface recedes. Removed the availability pill, eyebrow kickers and section numbers (Impeccable ban), gradient text, glass/blur decoration, glow borders, spotlight, noise, marquee, floating chips, hero-metric stats and mono-as-costume labels. Type: Space Grotesk display, Inter body; monospace only for real code/data. Motion: a few purposeful moments (player, dock window, tab indicator, contribution grid reveal), 150–500ms, expo ease-out / springs. Off-screen player pauses via `useInView`. MotionScore runtime audit: S (79/100), all animations S-tier. Motion AI Kit installed via `npx motion-ai` (.claude/skills/motion + MCP).
