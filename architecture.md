@@ -25,7 +25,7 @@ Static Vite + React 19 + Tailwind 4 SPA (`client/src`), no server/database. Entr
 
 **Animation**: Motion with spring/ease-out curves. Reveals: fade + 24px rise, staggered 60–80ms. Hero elements animate in sequence. Equalizer bars loop infinitely. Respect `prefers-reduced-motion`.
 
-**Typography System**: Display — Space Grotesk (600/700, tight tracking). Body — Inter. Labels/code — JetBrains Mono (uppercase, 0.18em tracking, 11–12px). Hero name in clamp(3.5rem, 10vw, 9rem).
+**Typography System**: Display — Nippo (400–700, tight tracking) for Sam Silva, Vervfy, and section headers. Body/UI — Red Hat Display (400–700). Labels/code — JetBrains Mono (uppercase, 0.18em tracking, 11–12px). Hero name in clamp(3.5rem, 10vw, 9rem).
 
 **Brand Essence**: A portfolio for a builder who ships complete systems — player, desktop, backend — and makes them feel premium. Precise, nocturnal, signal-driven.
 
