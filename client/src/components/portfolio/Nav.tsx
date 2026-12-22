@@ -1,0 +1,101 @@
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { Github, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { LogoMark } from "./Primitives";
+
+const LINKS = [
+  { href: "#about", label: "About" },
+  { href: "#vervfy", label: "Vervfy" },
+  { href: "#novae", label: "Novae-OS" },
+  { href: "#explore", label: "Inside" },
+  { href: "#github", label: "GitHub" },
+  { href: "#contact", label: "Contact" },
+];
+
+export function Nav() {
+  const { scrollY } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 40));
+
+  return (
+    <motion.header
+      initial={{ y: -40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+      className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
+    >
+      <nav
+        className={cn(
+          "glass-sheen flex w-full max-w-3xl items-center justify-between rounded-full border px-3 py-2 transition-all duration-500",
+          scrolled
+            ? "border-signal/15 bg-black/70 shadow-[0_10px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+            : "border-transparent bg-transparent"
+        )}
+      >
+        <a href="#top" className="flex items-center gap-2.5 pl-1">
+          <LogoMark className="h-8 w-8" />
+          <span className="font-mono text-[13px] tracking-tight text-white">
+            sam<span className="text-signal">.</span>silva
+          </span>
+        </a>
+
+        <ul className="hidden items-center gap-1 md:flex">
+          {LINKS.map((l) => (
+            <li key={l.href}>
+              <a
+                href={l.href}
+                className="rounded-full px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-white/5 hover:text-white"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-2">
+          <a
+            href="https://github.com/samvitorsilva"
+            target="_blank"
+            rel="noreferrer"
+            className="hidden h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/70 transition-colors hover:border-signal/40 hover:text-signal md:flex"
+            aria-label="GitHub"
+          >
+            <Github className="h-4 w-4" />
+          </a>
+          <button
+            className="grid h-8 w-8 place-items-center rounded-full border border-white/10 text-white md:hidden"
+            onClick={() => setOpen((o) => !o)}
+            aria-label="Menu"
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="absolute inset-x-4 top-20 rounded-2xl border border-signal/15 bg-black/85 p-2 backdrop-blur-xl md:hidden"
+          >
+            {LINKS.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-4 py-3 text-sm text-white/80 hover:bg-white/5"
+              >
+                {l.label}
+              </a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
+}

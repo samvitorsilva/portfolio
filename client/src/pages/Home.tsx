@@ -1,24 +1,27 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { About } from "@/components/portfolio/About";
+import { GridBackground, Spotlight } from "@/components/portfolio/Background";
+import { Contact } from "@/components/portfolio/Contact";
+import { FeatureExplorer } from "@/components/portfolio/FeatureExplorer";
+import { GitHubActivity } from "@/components/portfolio/GitHubActivity";
+import { Hero } from "@/components/portfolio/Hero";
+import { Nav } from "@/components/portfolio/Nav";
+import { NovaeShowcase } from "@/components/portfolio/NovaeShowcase";
+import { VervfyShowcase } from "@/components/portfolio/VervfyShowcase";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
-
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+    <div className="relative min-h-screen">
+      <GridBackground />
+      <Spotlight />
+      <Nav />
+      <main className="relative z-10">
+        <Hero />
+        <About />
+        <VervfyShowcase />
+        <NovaeShowcase />
+        <FeatureExplorer />
+        <GitHubActivity />
+        <Contact />
       </main>
     </div>
   );

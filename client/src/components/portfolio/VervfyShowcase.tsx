@@ -1,0 +1,102 @@
+import { motion } from "motion/react";
+import { ArrowUpRight, Github } from "lucide-react";
+import { GlowCard, Reveal, TechPill } from "./Primitives";
+import { VervfyPlayerMock } from "./VervfyMock";
+
+const STACK = ["Python", "FastAPI", "Next.js 16", "React 19", "TypeScript", "PostgreSQL", "Supabase", "Web Audio API", "SQLAlchemy", "Alembic"];
+
+const HIGHLIGHTS = [
+  { k: "15+", v: "audio formats" },
+  { k: "4", v: "languages in UI" },
+  { k: "∞", v: "your own library" },
+];
+
+export function VervfyShowcase() {
+  return (
+    <section className="container relative z-10 py-28 md:py-36">
+      <div id="vervfy" className="scroll-mt-28 grid items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <Reveal>
+            <div className="mb-6 flex items-center gap-4">
+              <span className="label-mono text-signal">02 / Featured</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-signal/40 to-transparent" />
+            </div>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2 className="font-display text-6xl font-semibold leading-none tracking-tight text-white sm:text-7xl md:text-8xl">
+              Vervfy<span className="text-signal">.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
+              Your personal music player for the web. Upload your own tracks — whole folders if you
+              like — and stream them back through a player with synced lyrics, a live visualizer, and
+              a library that's actually yours.
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid max-w-md grid-cols-3 gap-4">
+            {HIGHLIGHTS.map((h, i) => (
+              <Reveal key={h.v} delay={0.15 + i * 0.06}>
+                <p className="font-display text-3xl font-semibold text-white sm:text-4xl">{h.k}</p>
+                <p className="label-mono mt-1">{h.v}</p>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={0.25}>
+            <div className="mt-10 flex flex-wrap gap-2">
+              {STACK.map((s) => (
+                <TechPill key={s}>{s}</TechPill>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.3}>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a
+                href="https://vervfy.com"
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition-all hover:bg-signal hover:shadow-[0_0_40px_rgba(92,200,255,0.45)]"
+              >
+                Open vervfy.com
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+              <a
+                href="https://github.com/samvitorsilva/Vervfy"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 px-5 py-2.5 text-sm text-white transition-colors hover:border-signal/40 hover:bg-signal/[0.06]"
+              >
+                <Github className="h-4 w-4" /> Source
+              </a>
+            </div>
+          </Reveal>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 60, rotate: 3 }}
+          whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          className="relative"
+        >
+          <div className="absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,0.25),transparent)] blur-3xl" />
+          <GlowCard radius={26} tilt={false} innerClassName="bg-[linear-gradient(160deg,rgba(11,18,34,0.95),rgba(3,5,10,0.98))]">
+            <VervfyPlayerMock />
+          </GlowCard>
+          {/* floating backend chip */}
+          <motion.div
+            className="absolute -bottom-8 -right-4 hidden rounded-2xl border border-signal/20 bg-black/85 p-4 font-mono text-[11px] backdrop-blur-md sm:block lg:-right-10"
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <p className="text-muted-foreground">GET <span className="text-signal">/api/stream</span></p>
+            <p className="mt-1 text-white/60">206 Partial · byte-range</p>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
