@@ -71,8 +71,8 @@ export function VervfyScreenshot({ className }: { className?: string }) {
   return (
     <div className={cn("overflow-hidden bg-black", className)}>
       <img
-        src="/vervfy-real-screenshot.png"
-        alt="Vervfy showing synced lyrics for No Pressure by JYT with playback controls"
+        src="/vervfy-real-screenshot.jpg"
+        alt="Vervfy showing synced lyrics for Don't Stop by JYT with playback controls"
         className="block h-auto w-full"
       />
     </div>
