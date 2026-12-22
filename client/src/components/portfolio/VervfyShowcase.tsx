@@ -83,9 +83,17 @@ export function VervfyShowcase() {
           className="relative"
         >
           <div className="absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,0.25),transparent)] blur-3xl" />
-          <GlowCard radius={26} tilt={false} innerClassName="bg-[linear-gradient(160deg,rgba(11,18,34,0.95),rgba(3,5,10,0.98))]">
-            <VervfyScreenshot />
-          </GlowCard>
+          <div className="grid gap-5">
+            <GlowCard radius={26} tilt={false} innerClassName="bg-[linear-gradient(160deg,rgba(11,18,34,0.95),rgba(3,5,10,0.98))]">
+              <VervfyScreenshot />
+            </GlowCard>
+            <GlowCard radius={22} tilt={false} innerClassName="bg-[linear-gradient(160deg,rgba(11,18,34,0.95),rgba(3,5,10,0.98))]">
+              <VervfyScreenshot
+                src="/vervfy-artist-library.jpg"
+                alt="Vervfy artist library page for AJ Vitanzza with albums, songs, and artist controls"
+              />
+            </GlowCard>
+          </div>
           {/* floating backend chip */}
           <motion.div
             className="absolute -bottom-8 -right-4 hidden rounded-2xl border border-signal/20 bg-black/85 p-4 font-mono text-[11px] backdrop-blur-md sm:block lg:-right-10"

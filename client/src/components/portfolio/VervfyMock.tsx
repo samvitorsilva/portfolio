@@ -67,12 +67,20 @@ export function AlbumArt({ hue, className, spinning = true }: { hue: number; cla
 }
 
 /** Real Vervfy product capture supplied by Sam, framed as a living product surface. */
-export function VervfyScreenshot({ className }: { className?: string }) {
+export function VervfyScreenshot({
+  className,
+  src = "/vervfy-real-screenshot.jpg",
+  alt = "Vervfy showing synced lyrics for Don't Stop by JYT with playback controls",
+}: {
+  className?: string;
+  src?: string;
+  alt?: string;
+}) {
   return (
     <div className={cn("overflow-hidden bg-black", className)}>
       <img
-        src="/vervfy-real-screenshot.jpg"
-        alt="Vervfy showing synced lyrics for Don't Stop by JYT with playback controls"
+        src={src}
+        alt={alt}
         className="block h-auto w-full"
       />
     </div>

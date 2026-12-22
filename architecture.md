@@ -36,7 +36,7 @@ Static Vite + React 19 + Tailwind 4 SPA (`client/src`), no server/database. Entr
 **Signature Brand Color**: Signal Blue `#5CC8FF`.
 
 ## Revision 3 — real product capture
-The Vervfy hero and featured-project surface use the supplied screenshot from the live app instead of a fabricated player mockup. Track examples reference “Which One” by JYT and “Means I Care” by Tate McRae; the current screenshot shows “Don’t Stop” by JYT.
+The Vervfy hero uses the supplied “Don’t Stop” by JYT screenshot, while the featured-project section adds a second supplied artist-library capture for AJ Vitanzza. These replace the fabricated player visual with real product surfaces. Track examples reference “Which One” by JYT and “Means I Care” by Tate McRae.
 
 ## Revision 2 — quiet redesign (after Impeccable critique)
 Mode: Experience (portfolio) — the artifact leads, the interface recedes. Removed the availability pill, eyebrow kickers and section numbers (Impeccable ban), gradient text, glass/blur decoration, glow borders, spotlight, noise, marquee, floating chips, hero-metric stats and mono-as-costume labels. Type: Space Grotesk display, Inter body; monospace only for real code/data. Motion: a few purposeful moments (player, dock window, tab indicator, contribution grid reveal), 150–500ms, expo ease-out / springs. Off-screen player pauses via `useInView`. MotionScore runtime audit: S (79/100), all animations S-tier. Motion AI Kit installed via `npx motion-ai` (.claude/skills/motion + MCP).
