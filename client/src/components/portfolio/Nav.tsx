@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { Github, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { LogoMark } from "./Primitives";
 
 const LINKS = [
   { href: "#vervfy", label: "Vervfy" },
@@ -26,8 +25,7 @@ export function Nav() {
           scrolled && "bg-ink/85 backdrop-blur-md"
         )}
       >
-        <a href="#top" className="flex items-center gap-2.5">
-          <LogoMark className="h-7 w-7" />
+        <a href="#top" className="flex items-center">
           <span className="font-display text-[15px] font-semibold tracking-tight text-white">
             Sam Vitor Silva
           </span>

@@ -137,14 +137,14 @@ export function FeatureExplorer() {
                 aria-selected={active === f.id}
                 onClick={() => setActive(f.id)}
                 className={cn(
-                  "relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition-colors duration-150",
-                  active === f.id ? "text-white" : "text-white/60 hover:text-white"
+                  "feature-tab relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition-colors duration-200",
+                  active === f.id ? "feature-tab-active text-white" : "text-white/60 hover:text-white"
                 )}
               >
                 {active === f.id && (
                   <motion.span
                     layoutId="feature-pill"
-                    className="absolute inset-0 rounded-xl border border-white/10 bg-white/[0.04]"
+                    className="absolute inset-0 rounded-xl border border-signal/35 bg-signal/[0.08] shadow-[0_0_24px_rgba(92,200,255,0.12)]"
                     transition={{ type: "spring", bounce: 0.15, visualDuration: 0.3 }}
                   />
                 )}
@@ -155,7 +155,7 @@ export function FeatureExplorer() {
           </div>
         </LayoutGroup>
 
-        <Panel className="grid overflow-hidden md:grid-cols-[1fr_1.1fr]">
+        <Panel className="feature-panel grid overflow-hidden md:grid-cols-[1fr_1.1fr]">
           <AnimatePresence mode="wait">
             <motion.div
               key={feature.id}

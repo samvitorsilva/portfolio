@@ -24,18 +24,18 @@ export function Hero() {
           <p className="mt-6 text-[15px] text-muted-foreground">
             Currently coding and learning languages.
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-6">
+          <div className="mt-10 flex flex-wrap items-center gap-4">
             <a
               href="#vervfy"
-              className="inline-flex items-center gap-2 rounded-lg bg-signal px-5 py-2.5 text-sm font-semibold text-ink transition-[filter] duration-150 hover:brightness-110"
+              className="portfolio-button inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-semibold text-ink"
             >
-              See the work
+              See the work <ArrowUpRight className="h-4 w-4" />
             </a>
             <a
               href="https://github.com/samvitorsilva"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-white"
+              className="portfolio-button-ghost inline-flex items-center gap-2 rounded-full border border-white/10 px-5 py-3 text-sm text-white/75"
             >
               <Github className="h-4 w-4" />
               github.com/samvitorsilva

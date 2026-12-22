@@ -67,24 +67,3 @@ export function Tag({ children }: { children: ReactNode }) {
     </span>
   );
 }
-
-/** Signature mark: hexagonal chip with waveform glyph. */
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <path
-        d="M20 2.5 35.2 11.2v17.6L20 37.5 4.8 28.8V11.2Z"
-        fill="none"
-        stroke="#5cc8ff"
-        strokeWidth="1.6"
-      />
-      <g stroke="#5cc8ff" strokeWidth="2" strokeLinecap="round">
-        <line x1="12" y1="18" x2="12" y2="22" />
-        <line x1="16" y1="14" x2="16" y2="26" />
-        <line x1="20" y1="11" x2="20" y2="29" />
-        <line x1="24" y1="15" x2="24" y2="25" />
-        <line x1="28" y1="18" x2="28" y2="22" />
-      </g>
-    </svg>
-  );
-}
