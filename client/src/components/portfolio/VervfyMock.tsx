@@ -4,10 +4,10 @@ import { Heart, ListMusic, Mic2, Pause, Play, Repeat, Shuffle, SkipBack, SkipFor
 import { useEffect, useState } from "react";
 
 const QUEUE = [
-  { title: "Night Drive", artist: "Neon Coast", len: "3:42", hue: 205 },
-  { title: "Ion Rain", artist: "Hollow Static", len: "4:05", hue: 225 },
-  { title: "Signal Lost", artist: "Aster Vale", len: "3:18", hue: 190 },
-  { title: "Deep Blue", artist: "Mono Atlas", len: "5:12", hue: 240 },
+  { title: "Which One", artist: "JYT", len: "3:08", hue: 205 },
+  { title: "Means I Care", artist: "Tate McRae", len: "3:32", hue: 225 },
+  { title: "No Pressure", artist: "JYT", len: "3:09", hue: 190 },
+  { title: "Means I Care", artist: "Tate McRae", len: "3:32", hue: 240 },
 ];
 
 const BARS = 48;
@@ -62,6 +62,19 @@ export function AlbumArt({ hue, className, spinning = true }: { hue: number; cla
         </div>
       </motion.div>
       <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent_30%,rgba(255,255,255,0.12)_50%,transparent_70%)]" />
+    </div>
+  );
+}
+
+/** Real Vervfy product capture supplied by Sam, framed as a living product surface. */
+export function VervfyScreenshot({ className }: { className?: string }) {
+  return (
+    <div className={cn("overflow-hidden bg-black", className)}>
+      <img
+        src="/vervfy-real-screenshot.png"
+        alt="Vervfy showing synced lyrics for No Pressure by JYT with playback controls"
+        className="block h-auto w-full"
+      />
     </div>
   );
 }
@@ -133,8 +146,8 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
           </div>
           <div className="space-y-1.5 text-[11px] leading-tight">
             <p className="text-white/35">city lights are calling me home</p>
-            <p className="font-medium text-white">{current.title === "Night Drive" ? "headlights carving the dark" : "we fade into the signal"}</p>
-            <p className="text-white/35">{current.title === "Night Drive" ? "and the road is mine tonight" : "nothing left but blue"}</p>
+            <p className="font-medium text-white">{current.title === "Which One" ? "which one would you choose tonight" : "you know exactly what it means"}</p>
+            <p className="text-white/35">{current.title === "Which One" ? "the answer is somewhere in the beat" : "let it play a little louder"}</p>
           </div>
 
           <div className="mt-auto pt-4">

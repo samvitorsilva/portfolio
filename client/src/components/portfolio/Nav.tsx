@@ -36,7 +36,7 @@ export function Nav() {
       >
         <a href="#top" className="flex items-center gap-2.5 pl-1">
           <span className="font-mono text-[13px] tracking-tight text-white">
-            sam<span className="text-signal">.</span>silva
+            Sam <span className="text-signal">Silva</span>
           </span>
         </a>
 

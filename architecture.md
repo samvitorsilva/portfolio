@@ -31,9 +31,12 @@ Static Vite + React 19 + Tailwind 4 SPA (`client/src`), no server/database. Entr
 
 **Brand Voice**: Terse, confident, technical. e.g. "I build whole systems, not mockups." / "Pick a track. It's yours."
 
-**Wordmark & Logo**: "SV" monogram as a hexagonal chip with an inner waveform glyph, signal-blue glow, followed by "sam.silva" in mono lowercase.
+**Wordmark**: Plain "Sam Silva" text in the glass navigation; no website logo mark or favicon.
 
 **Signature Brand Color**: Signal Blue `#5CC8FF`.
+
+## Revision 3 — real product capture
+The Vervfy hero and featured-project surface use the supplied screenshot from the live app instead of a fabricated player mockup. Track examples reference “Which One” by JYT and “Means I Care” by Tate McRae; the screenshot itself shows “No Pressure” by JYT.
 
 ## Revision 2 — quiet redesign (after Impeccable critique)
 Mode: Experience (portfolio) — the artifact leads, the interface recedes. Removed the availability pill, eyebrow kickers and section numbers (Impeccable ban), gradient text, glass/blur decoration, glow borders, spotlight, noise, marquee, floating chips, hero-metric stats and mono-as-costume labels. Type: Space Grotesk display, Inter body; monospace only for real code/data. Motion: a few purposeful moments (player, dock window, tab indicator, contribution grid reveal), 150–500ms, expo ease-out / springs. Off-screen player pauses via `useInView`. MotionScore runtime audit: S (79/100), all animations S-tier. Motion AI Kit installed via `npx motion-ai` (.claude/skills/motion + MCP).

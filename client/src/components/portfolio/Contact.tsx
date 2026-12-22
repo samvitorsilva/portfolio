@@ -52,7 +52,7 @@ export function Contact() {
         </div>
 
         <div className="mt-24 flex flex-col items-start justify-between gap-4 border-t border-white/5 py-8 font-mono text-[11px] text-muted-foreground sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Sam Vitor Silva</p>
+          <p>© {new Date().getFullYear()} Sam Silva</p>
           <p>Built with React, Tailwind & Motion</p>
         </div>
       </div>

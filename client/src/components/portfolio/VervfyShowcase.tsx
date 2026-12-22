@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { ArrowUpRight, Github } from "lucide-react";
 import { GlowCard, Reveal, TechPill } from "./Primitives";
-import { VervfyPlayerMock } from "./VervfyMock";
+import { VervfyScreenshot } from "./VervfyMock";
 
 const STACK = ["Python", "FastAPI", "Next.js 16", "React 19", "TypeScript", "PostgreSQL", "Supabase", "Web Audio API", "SQLAlchemy", "Alembic"];
 
@@ -84,7 +84,7 @@ export function VervfyShowcase() {
         >
           <div className="absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,0.25),transparent)] blur-3xl" />
           <GlowCard radius={26} tilt={false} innerClassName="bg-[linear-gradient(160deg,rgba(11,18,34,0.95),rgba(3,5,10,0.98))]">
-            <VervfyPlayerMock />
+            <VervfyScreenshot />
           </GlowCard>
           {/* floating backend chip */}
           <motion.div

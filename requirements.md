@@ -1,6 +1,6 @@
 # Requirements — Sam's portfolio
 
-Single-page developer portfolio for Sam Vitor Silva (github.com/samvitorsilva). Static site, no backend.
+Single-page developer portfolio for Sam Silva (github.com/samvitorsilva). Static site, no backend.
 
 ## Style
 - Modern high-tech, premium, niche feel.
@@ -10,7 +10,7 @@ Single-page developer portfolio for Sam Vitor Silva (github.com/samvitorsilva). 
 ## Sections
 1. Hero: name, tagline ("coding and learning languages"), glowing CTAs.
 2. About: developer who builds from the ground up, learning languages.
-3. Featured project: Vervfy — animated browser/player mockup, description, stack (Python, FastAPI, Next.js, React, TypeScript, PostgreSQL, Web Audio API), link to vervfy.com.
+3. Featured project: Vervfy — supplied product screenshot, description, stack (Python, FastAPI, Next.js, React, TypeScript, PostgreSQL, Web Audio API), link to vervfy.com.
 4. Featured project: Novae-OS — interactive desktop mockup, stack details, link to GitHub.
 5. Vervfy feature explorer: tabs for Playback, Lyrics, Visualizer, Accounts.
 6. Tech stack marquee (icon tiles).

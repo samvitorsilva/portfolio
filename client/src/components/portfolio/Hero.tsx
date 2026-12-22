@@ -2,7 +2,7 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } fro
 import { ArrowDown, ArrowUpRight, Github } from "lucide-react";
 import { useRef } from "react";
 import { GlowCard } from "./Primitives";
-import { VervfyPlayerMock } from "./VervfyMock";
+import { VervfyScreenshot } from "./VervfyMock";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -45,7 +45,7 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, ease: EASE, delay: 0.45 }}
             >
-              Vitor Silva
+              Silva
             </motion.span>
           </h1>
 
@@ -106,7 +106,7 @@ export function Hero() {
         >
           <div className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(92,200,255,0.22),transparent)] blur-2xl" />
           <GlowCard radius={26} tilt={false} innerClassName="bg-black/80 backdrop-blur-xl">
-            <VervfyPlayerMock />
+            <VervfyScreenshot />
           </GlowCard>
           <div className="absolute -bottom-5 -left-6 hidden rounded-full border border-signal/20 bg-black/80 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-signal-soft backdrop-blur sm:block">
             Vervfy · live

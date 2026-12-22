@@ -46,7 +46,7 @@ function Preview({ id }: { id: string }) {
     return (
       <div className="flex h-full flex-col justify-end gap-4 p-6">
         <p className="label-mono text-signal">up next</p>
-        {["Ion Rain", "Signal Lost", "Deep Blue"].map((t, i) => (
+        {["Which One · JYT", "Means I Care · Tate McRae", "No Pressure · JYT"].map((t, i) => (
           <motion.div
             key={t}
             initial={{ opacity: 0, x: 20 }}
