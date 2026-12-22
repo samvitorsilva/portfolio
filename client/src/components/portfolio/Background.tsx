@@ -1,69 +1,76 @@
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
 import { useEffect } from "react";
 
-/** Layered grid, soft blue depth, and a restrained pointer glow inspired by Kokonut UI patterns. */
-export function GridBackground() {
-  const reduce = useReducedMotion();
-  const x = useMotionValue(50);
-  const y = useMotionValue(34);
-  const springX = useSpring(x, { stiffness: 45, damping: 24, mass: 0.7 });
-  const springY = useSpring(y, { stiffness: 45, damping: 24, mass: 0.7 });
-  const glowX = useTransform(springX, (value) => `${value}%`);
-  const glowY = useTransform(springY, (value) => `${value}%`);
+/**
+ * Cursor-following spotlight over the animated grid (21st.dev "Spotlight" feel).
+ */
+export function Spotlight() {
+  const x = useMotionValue(-1000);
+  const y = useMotionValue(-1000);
+  const sx = useSpring(x, { stiffness: 120, damping: 25, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 120, damping: 25, mass: 0.4 });
+  const background = useMotionTemplate`radial-gradient(600px circle at ${sx}px ${sy}px, rgba(92,200,255,0.09), transparent 70%)`;
 
   useEffect(() => {
-    if (reduce) return;
-    const onPointerMove = (event: PointerEvent) => {
-      x.set((event.clientX / window.innerWidth) * 100);
-      y.set((event.clientY / window.innerHeight) * 100);
+    const onMove = (e: PointerEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
     };
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [reduce, x, y]);
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [x, y]);
 
   return (
+    <motion.div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-30 hidden md:block"
+      style={{ background }}
+    />
+  );
+}
+
+/**
+ * Static grid + navy aurora blobs + noise, pinned behind content.
+ */
+export function GridBackground() {
+  return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-ink">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,53,112,0.34),transparent_58%)]" />
+      {/* grid */}
       <div
         className="absolute inset-0 opacity-70"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(92,200,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(92,200,255,0.07) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-          maskImage: "linear-gradient(180deg, #000 0%, #000 48%, transparent 100%)",
+            "linear-gradient(rgba(92,200,255,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(92,200,255,0.055) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%)",
         }}
       />
+      {/* fine grid */}
       <div
-        className="absolute inset-0 opacity-40"
+        className="absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(92,200,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(92,200,255,0.045) 1px, transparent 1px)",
-          backgroundSize: "16px 16px",
-          maskImage: "linear-gradient(180deg, #000 0%, transparent 68%)",
+            "linear-gradient(rgba(92,200,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(92,200,255,0.025) 1px, transparent 1px)",
+          backgroundSize: "14px 14px",
+          maskImage: "radial-gradient(ellipse 60% 50% at 50% 10%, #000, transparent 80%)",
         }}
       />
       <motion.div
-        className="absolute h-[46rem] w-[46rem] rounded-full bg-blue-700/15 blur-3xl"
-        style={{ left: "-18rem", top: "-20rem" }}
-        animate={reduce ? undefined : { x: [0, 34, 0], y: [0, 24, 0], scale: [1, 1.06, 1] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute -top-[30vh] left-1/2 h-[70vh] w-[120vw] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(closest-side,rgba(37,99,235,0.22),transparent)]"
+        animate={{ opacity: [0.6, 0.9, 0.6] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
-        className="absolute right-[-18rem] top-[24rem] h-[38rem] w-[38rem] rounded-full bg-signal/10 blur-3xl"
-        animate={reduce ? undefined : { x: [0, -24, 0], y: [0, -32, 0] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute right-[-20vw] top-[20vh] h-[60vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgba(92,200,255,0.10),transparent)]"
+        animate={{ x: [0, -80, 0], y: [0, 40, 0] }}
+        transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
       />
-      {!reduce && (
-        <motion.div
-          className="absolute h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl"
-          style={{
-            left: glowX,
-            top: glowY,
-            background: "radial-gradient(circle, rgba(92,200,255,0.11), transparent 66%)",
-          }}
-        />
-      )}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,rgba(4,6,11,0.12)_50%,#04060b_100%)]" />
+      <motion.div
+        className="absolute bottom-[5vh] left-[-15vw] h-[55vh] w-[55vw] rounded-full bg-[radial-gradient(closest-side,rgba(30,58,138,0.30),transparent)]"
+        animate={{ x: [0, 60, 0], y: [0, -30, 0] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <div className="noise-overlay absolute inset-0" />
     </div>
   );
 }
