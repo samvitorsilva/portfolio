@@ -113,6 +113,7 @@ export function VervfyShowcase() {
             <p className="mt-1 text-white/60">206 Partial · byte-range</p>
           </motion.div>
         </motion.div>
+      </div>
 
       <Reveal delay={0.1}>
         <div className="mt-16 sm:mt-20">
@@ -123,7 +124,7 @@ export function VervfyShowcase() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {ARCHITECTURE.map((a, i) => (
               <Reveal key={a.title} delay={0.08 * i} className="min-w-0">
-                <GlowCard tilt={false} className="min-w-0" innerClassName="flex h-full flex-col p-5 sm:p-6">
+                <GlowCard tilt={false} className="h-full min-w-0" innerClassName="flex h-full flex-col p-5 sm:p-6">
                   <span className="grid h-10 w-10 place-items-center rounded-xl border border-signal/20 bg-signal/[0.06] text-signal">
                     <a.icon className="h-5 w-5" />
                   </span>
@@ -135,7 +136,6 @@ export function VervfyShowcase() {
           </div>
         </div>
       </Reveal>
-      </div>
     </section>
   );
 }
