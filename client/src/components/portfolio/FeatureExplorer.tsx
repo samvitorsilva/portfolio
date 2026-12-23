@@ -518,15 +518,17 @@ function AccountsDemo() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) {
-      setError("Add a name and email to try the demo.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    // Tapping Sign in with blank fields uses the demo defaults below, so the
+    // button always responds on touch — no silent dead-end on mobile.
+    const effectiveName = name.trim() || "Sam Silva";
+    const effectiveEmail = email.trim() || "you@example.com";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)) {
       setError("That email doesn't look complete — check it and retry.");
       return;
     }
     setError("");
+    setName(effectiveName);
+    setEmail(effectiveEmail);
     setStage("checking");
     timer.current = setTimeout(() => setStage("done"), 1100);
   };
@@ -549,6 +551,7 @@ function AccountsDemo() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.3 }}
             onSubmit={submit}
+            noValidate
             className="w-full max-w-[300px] rounded-2xl border border-signal/20 bg-black/50 p-5 backdrop-blur"
           >
             <ShieldCheck className="h-6 w-6 text-signal" />
@@ -564,7 +567,8 @@ function AccountsDemo() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Sam Silva"
-                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+                  autoComplete="name"
+                  className="w-full min-w-0 bg-transparent text-base text-white outline-none placeholder:text-white/30 sm:text-sm"
                 />
               </span>
             </label>
@@ -573,19 +577,25 @@ function AccountsDemo() {
               <span className="mt-1.5 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
                 <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <input
-                  type="email"
+                  type="text"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+                  autoComplete="email"
+                  className="w-full min-w-0 bg-transparent text-base text-white outline-none placeholder:text-white/30 sm:text-sm"
                 />
               </span>
             </label>
-            {error && <p className="mt-3 text-[11px] text-red-300">{error}</p>}
+            {error && (
+              <p role="alert" className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-[12px] leading-snug text-red-200">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
               disabled={stage === "checking"}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-signal px-4 py-2.5 text-sm font-semibold text-black transition-all hover:bg-white disabled:opacity-60"
+              className="mt-4 flex min-h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-signal px-4 py-3 text-sm font-semibold text-black transition-all hover:bg-white active:scale-[0.98] disabled:opacity-60"
             >
               {stage === "checking" ? (
                 <>
@@ -638,7 +648,7 @@ function AccountsDemo() {
             </div>
             <button
               onClick={reset}
-              className="mt-4 w-full rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white/80 transition-colors hover:border-signal/40 hover:text-white"
+              className="mt-4 min-h-11 w-full touch-manipulation rounded-full border border-white/15 px-4 py-2.5 text-xs font-medium text-white/80 transition-colors hover:border-signal/40 hover:text-white active:scale-[0.98]"
             >
               Sign out and try again
             </button>
@@ -674,14 +684,14 @@ export function FeatureExplorer() {
         <div className="hidden md:block" />
         <div className="grid min-w-0 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
           <LayoutGroup id="features">
-            <div className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label="Vervfy features">
+            <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-col" role="tablist" aria-label="Vervfy features">
               {FEATURES.map((f) => (
                 <button
                   key={f.id}
                   role="tab"
                   aria-selected={active === f.id}
                   onClick={() => setActive(f.id)}
-                  className="relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-3.5 text-left text-sm"
+                  className="relative flex min-h-12 touch-manipulation items-center justify-center gap-2 rounded-xl px-3 py-3.5 text-center text-sm lg:justify-start lg:gap-3 lg:px-4 lg:text-left"
                 >
                   {active === f.id && (
                     <motion.span
