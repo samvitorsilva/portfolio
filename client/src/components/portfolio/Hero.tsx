@@ -1,10 +1,11 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight, Github } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GlowCard } from "./Primitives";
 import { VervfyScreenshot } from "./VervfyMock";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+const STATUS_TEXT = "coding and learning languages";
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -14,6 +15,30 @@ export function Hero() {
   const rotateX = useMotionValue(14);
   const rotateY = useMotionValue(-10);
   const reduce = useReducedMotion();
+  const [typedStatus, setTypedStatus] = useState(reduce ? STATUS_TEXT : "");
+
+  useEffect(() => {
+    if (reduce) {
+      setTypedStatus(STATUS_TEXT);
+      return;
+    }
+
+    setTypedStatus("");
+    let index = 0;
+    let interval: number | undefined;
+    const start = window.setTimeout(() => {
+      interval = window.setInterval(() => {
+        index += 1;
+        setTypedStatus(STATUS_TEXT.slice(0, index));
+        if (index >= STATUS_TEXT.length && interval) window.clearInterval(interval);
+      }, 42);
+    }, 720);
+
+    return () => {
+      window.clearTimeout(start);
+      if (interval) window.clearInterval(interval);
+    };
+  }, [reduce]);
 
   const onMove = (e: React.PointerEvent) => {
     if (reduce) return;
@@ -54,9 +79,10 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
             className="mt-8 max-w-md font-mono text-sm leading-relaxed text-muted-foreground sm:text-base"
+            aria-live="polite"
           >
-            <span className="text-signal">&gt;</span> coding and learning languages
-            <span className="ml-1 inline-block h-4 w-[7px] translate-y-0.5 animate-pulse bg-signal" />
+            <span className="text-signal">&gt;</span> {typedStatus}
+            <span className="ml-1 inline-block h-4 w-[7px] translate-y-0.5 animate-pulse bg-signal" aria-hidden />
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
