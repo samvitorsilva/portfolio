@@ -18,7 +18,7 @@ function MatrixTrail() {
     const pointer = { x: -1000, y: -1000 };
     const current = { x: -1000, y: -1000 };
     const streams = Array.from({ length: 36 }, (_, index) => ({
-      offset: (index - 18) * 15 + (index % 3) * 4,
+      anchor: (index + 0.5) / 36,
       phase: Math.random() * 700,
       speed: 0.06 + Math.random() * 0.07,
       length: 7 + (index % 7),
@@ -46,30 +46,32 @@ function MatrixTrail() {
     };
 
     const draw = (time: number) => {
-      current.x += (pointer.x - current.x) * 0.08;
-      current.y += (pointer.y - current.y) * 0.08;
+      const pointerActive = pointer.x > -500;
+      if (pointerActive) {
+        current.x += (pointer.x - current.x) * 0.08;
+        current.y += (pointer.y - current.y) * 0.08;
+      }
       context.clearRect(0, 0, width, height);
 
-      if (pointer.x > -500) {
-        streams.forEach((stream) => {
-          const distance = Math.abs(stream.offset);
-          const influence = Math.max(0, 1 - distance / 290);
-          if (!influence) return;
-          const x = current.x + stream.offset;
-          const travel = (time * stream.speed + stream.phase) % 760;
-          const headY = current.y + travel - 380;
+      streams.forEach((stream) => {
+        const baseX = stream.anchor * width;
+        const distance = pointerActive ? Math.abs(baseX - current.x) : width;
+        const cursorInfluence = pointerActive ? Math.max(0, 1 - distance / 250) : 0;
+        const influence = 0.28 + cursorInfluence * 0.72;
+        const x = baseX + (pointerActive ? (current.x - baseX) * cursorInfluence * 0.16 : 0);
+        const travel = (time * stream.speed + stream.phase) % (height + 760);
+        const headY = travel - 380 + (pointerActive ? (current.y - height / 2) * cursorInfluence * 0.08 : 0);
 
-          for (let row = 0; row < stream.length; row += 1) {
-            const y = headY - row * 17;
-            if (y < -24 || y > height + 24) continue;
-            const fade = (1 - row / stream.length) * influence;
-            const glyph = MATRIX_GLYPHS[Math.floor((time / 90 + row + stream.phase) % MATRIX_GLYPHS.length)];
-            const alpha = row === 0 ? 0.34 * influence : 0.06 + fade * 0.22;
-            context.fillStyle = `rgba(92, 200, 255, ${alpha})`;
-            context.fillText(glyph, x, y);
-          }
-        });
-      }
+        for (let row = 0; row < stream.length; row += 1) {
+          const y = headY - row * 17;
+          if (y < -24 || y > height + 24) continue;
+          const fade = (1 - row / stream.length) * influence;
+          const glyph = MATRIX_GLYPHS[Math.floor((time / 90 + row + stream.phase) % MATRIX_GLYPHS.length)];
+          const alpha = row === 0 ? 0.14 * influence + cursorInfluence * 0.22 : 0.025 + fade * 0.2;
+          context.fillStyle = `rgba(92, 200, 255, ${alpha})`;
+          context.fillText(glyph, x, y);
+        }
+      });
 
       frame = requestAnimationFrame(draw);
     };
