@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import {
   AudioLines,
   Check,
@@ -647,16 +647,53 @@ function Preview({ id }: { id: FeatureId }) {
   return <AccountsDemo />;
 }
 
+// Pin only where the whole panel fits on screen; elsewhere the tabs stay click-only.
+const PIN_QUERY = "(min-width: 1024px) and (min-height: 800px)";
+
+function usePinned() {
+  const reduce = useReducedMotion();
+  const [fits, setFits] = useState(() => window.matchMedia(PIN_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(PIN_QUERY);
+    const update = () => setFits(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return fits && !reduce;
+}
+
 export function FeatureExplorer() {
   const { dict } = useLanguage();
   const FEATURES = FEATURE_META.map((m, i) => ({ ...m, ...dict.features.items[i] }));
   const [active, setActive] = useState<FeatureId>(FEATURE_META[0].id);
   const feature = FEATURES.find((f) => f.id === active)!;
 
+  const pinned = usePinned();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
+
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    if (!pinned) return;
+    const i = Math.min(FEATURE_META.length - 1, Math.floor(p * FEATURE_META.length));
+    setActive(FEATURE_META[i].id);
+  });
+
+  // While pinned, a click moves the page to that tab's stretch of scroll so both stay in sync.
+  const select = (id: FeatureId, i: number) => {
+    setActive(id);
+    const el = trackRef.current;
+    if (!pinned || !el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const distance = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + ((i + 0.5) / FEATURE_META.length) * distance, behavior: "instant" });
+  };
+
   return (
     <section className="container relative z-10 py-20 sm:py-28 md:py-36">
+      <div ref={trackRef} id={pinned ? "explore" : undefined} className={cn(pinned && "h-[340vh]")}>
+      <div className={cn(pinned && "sticky top-0 flex h-screen flex-col justify-center pt-20")}>
       <SectionHeading
-        id="explore"
+        id={pinned ? undefined : "explore"}
         index="04"
         eyebrow={dict.features.eyebrow}
         title={<>{dict.features.titlePre} <span className="text-signal-gradient italic">{dict.features.titleAccent}</span></>}
@@ -668,12 +705,12 @@ export function FeatureExplorer() {
         <div className="grid min-w-0 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
           <LayoutGroup id="features">
             <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-col" role="tablist" aria-label="Vervfy features">
-              {FEATURES.map((f) => (
+              {FEATURES.map((f, i) => (
                 <button
                   key={f.id}
                   role="tab"
                   aria-selected={active === f.id}
-                  onClick={() => setActive(f.id)}
+                  onClick={() => select(f.id, i)}
                   className="relative flex min-h-12 touch-manipulation items-center justify-center gap-2 rounded-xl px-3 py-3.5 text-center text-sm lg:justify-start lg:gap-3 lg:px-4 lg:text-left"
                 >
                   {active === f.id && (
@@ -735,6 +772,8 @@ export function FeatureExplorer() {
             </div>
           </GlowCard>
         </div>
+      </div>
+      </div>
       </div>
     </section>
   );
