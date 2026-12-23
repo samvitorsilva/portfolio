@@ -166,7 +166,7 @@ function NovaeDesktop() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="absolute left-1/2 top-[14%] z-10 w-[62%] max-w-[320px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+            className="absolute left-1/2 top-[14%] z-10 w-[82%] max-w-[320px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
           >
             <div className="flex h-8 items-center gap-1.5 border-b border-white/5 px-3">
               <button onClick={() => setOpen(null)} aria-label="Close" className="h-3 w-3 rounded-full bg-[#ff5f57]" />
@@ -184,7 +184,7 @@ function NovaeDesktop() {
 
       {/* dock */}
       <div className="absolute inset-x-0 bottom-2 z-20 flex justify-center">
-        <div className="flex items-end gap-1.5 rounded-2xl border border-white/10 bg-white/[0.06] px-3 py-2 backdrop-blur-xl">
+        <div className="flex max-w-[calc(100%-16px)] items-end gap-1 rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-2 backdrop-blur-xl sm:gap-1.5 sm:px-3">
           {APPS.map((a) => (
             <button
               key={a.id}
@@ -197,7 +197,7 @@ function NovaeDesktop() {
                 whileHover={{ scale: 1.35, y: -6 }}
                 transition={{ type: "spring", stiffness: 400, damping: 18 }}
                 className={cn(
-                  "grid h-8 w-8 place-items-center rounded-[9px] border border-white/10 shadow-lg sm:h-9 sm:w-9",
+                  "grid h-7 w-7 place-items-center rounded-[9px] border border-white/10 shadow-lg sm:h-9 sm:w-9",
                   open === a.id && "ring-1 ring-white/40"
                 )}
                 style={{ background: `linear-gradient(145deg, ${a.tint}40, rgba(5,9,19,0.95))` }}
