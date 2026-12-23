@@ -37,10 +37,10 @@ const APPS: {
 const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
   browse: (
     <div className="p-4">
-      <div className="rounded-lg bg-white/5 px-3 py-1.5 font-mono text-[11px] text-muted-foreground">novae://home</div>
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="rounded-lg bg-white/5 px-3 py-2 font-mono text-[12px] text-muted-foreground sm:py-1.5 sm:text-[11px]">novae://home</div>
+      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-2">
         {["Novae", "Vervfy", "GitHub", "MDN", "Arch Wiki", "Hacker News"].map((s) => (
-          <div key={s} className="rounded-lg border border-white/5 bg-gradient-to-br from-signal/10 to-transparent p-3 text-xs text-white/80">{s}</div>
+          <div key={s} className="rounded-lg border border-white/5 bg-gradient-to-br from-signal/10 to-transparent p-3.5 text-[13px] font-medium text-white/85 sm:p-3 sm:text-xs">{s}</div>
         ))}
       </div>
     </div>
@@ -133,7 +133,7 @@ function NovaeDesktop() {
   const app = APPS.find((a) => a.id === open);
 
   return (
-    <div className="relative aspect-[16/10.5] w-full select-none overflow-hidden rounded-[inherit] bg-[radial-gradient(120%_90%_at_20%_0%,#1d3a7a_0%,#0b1222_45%,#02030a_100%)]">
+    <div className="relative h-[362px] w-full select-none overflow-hidden rounded-[inherit] bg-[radial-gradient(120%_90%_at_20%_0%,#1d3a7a_0%,#0b1222_45%,#02030a_100%)] sm:aspect-[16/10.5] sm:h-auto">
       {/* aurora */}
       <motion.div
         className="absolute -left-1/4 top-1/3 h-[60%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(92,200,255,0.35),transparent)] blur-2xl"
@@ -143,7 +143,7 @@ function NovaeDesktop() {
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:28px_28px] opacity-40" />
 
       {/* menu bar */}
-      <div className="relative z-20 flex h-7 items-center justify-between border-b border-white/5 bg-black/40 px-3 font-mono text-[10px] text-white/80 backdrop-blur-md">
+      <div className="relative z-20 flex h-8 items-center justify-between border-b border-white/5 bg-black/40 px-3 font-mono text-[11px] text-white/80 backdrop-blur-md sm:h-7 sm:text-[10px]">
         <div className="flex items-center gap-3">
           <span className="text-signal">◆</span>
           <span>{app?.name ?? "Finder"}</span>
@@ -166,18 +166,18 @@ function NovaeDesktop() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="absolute left-1/2 top-[10%] z-10 w-[86%] max-w-[320px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:top-[14%] sm:w-[82%]"
+            className="absolute left-1/2 top-[7%] z-10 w-[94%] max-w-[360px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:top-[14%] sm:w-[82%] sm:max-w-[320px]"
           >
-            <div className="flex h-8 items-center gap-1.5 border-b border-white/5 px-3">
-              <button onClick={() => setOpen(null)} aria-label="Close" className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-              <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              <span className="ml-2 flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                <app.icon className="h-3 w-3" style={{ color: app.tint }} />
+            <div className="flex h-9 items-center gap-1.5 border-b border-white/5 px-3 sm:h-8">
+              <button onClick={() => setOpen(null)} aria-label="Close" className="h-3.5 w-3.5 rounded-full bg-[#ff5f57] sm:h-3 sm:w-3" />
+              <span className="h-3.5 w-3.5 rounded-full bg-[#febc2e] sm:h-3 sm:w-3" />
+              <span className="h-3.5 w-3.5 rounded-full bg-[#28c840] sm:h-3 sm:w-3" />
+              <span className="ml-2 flex items-center gap-1.5 text-[12px] font-medium text-white/80 sm:text-[11px]">
+                <app.icon className="h-3.5 w-3.5 sm:h-3 sm:w-3" style={{ color: app.tint }} />
                 {app.name}
               </span>
             </div>
-            <div className="max-h-[168px] min-h-[118px] overflow-hidden sm:max-h-[220px] sm:min-h-[150px]">{WINDOW_CONTENT[app.id]}</div>
+            <div className="max-h-[205px] min-h-[165px] overflow-x-hidden overflow-y-auto sm:max-h-[220px] sm:min-h-[150px]">{WINDOW_CONTENT[app.id]}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -197,7 +197,7 @@ function NovaeDesktop() {
                 whileHover={{ scale: 1.35, y: -6 }}
                 transition={{ type: "spring", stiffness: 400, damping: 18 }}
                 className={cn(
-                  "grid h-7 w-7 place-items-center rounded-[9px] border border-white/10 shadow-lg min-[360px]:h-8 min-[360px]:w-8 sm:h-9 sm:w-9",
+                  "grid h-7 w-7 place-items-center rounded-[9px] border border-white/10 shadow-lg min-[400px]:h-9 min-[400px]:w-9 sm:h-9 sm:w-9",
                   open === a.id && "ring-1 ring-white/40"
                 )}
                 style={{ background: `linear-gradient(145deg, ${a.tint}40, rgba(5,9,19,0.95))` }}
