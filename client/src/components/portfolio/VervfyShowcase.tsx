@@ -3,7 +3,7 @@ import { ArrowUpRight, Cloud, Database, Github, Layers, Server, Lock } from "luc
 import { GlowCard, Reveal, TechPill } from "./Primitives";
 import { VervfyScreenshot } from "./VervfyMock";
 
-const STACK = ["Python", "FastAPI", "Next.js 16", "React 19", "TypeScript", "PostgreSQL", "Supabase", "Web Audio API", "SQLAlchemy", "Alembic"];
+const STACK = ["Python", "FastAPI", "Next.js 16", "React 19", "TypeScript", "PostgreSQL", "Supabase", "Backblaze B2", "Web Audio API", "SQLAlchemy", "Alembic"];
 
 
 const ARCHITECTURE = [
@@ -15,7 +15,7 @@ const ARCHITECTURE = [
   {
     icon: Server,
     title: "Audio storage & streaming",
-    body: "Uploads land in a private Supabase Storage bucket. Playback is proxied through the API with authenticated HTTP byte-range requests (206 Partial Content), so seeking works and files are never public.",
+    body: "Song uploads go to a private Backblaze B2 bucket; user-uploaded artist photos stay in Supabase Storage. Playback uses signed, authenticated leases with HTTP byte-range support (206 Partial Content), so seeking works and files are never public.",
   },
   {
     icon: Database,

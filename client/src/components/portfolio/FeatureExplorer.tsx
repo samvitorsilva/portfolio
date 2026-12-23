@@ -32,7 +32,7 @@ import { AlbumArt, Equalizer } from "./VervfyMock";
  * - Rate limiting: Redis-backed limits in auth.py (vervfy:ratelimit:*) + connect gateway
  * - Isolation: per-user tenant ownership (user_id on tracks/playlists/favorites, FK tenant integrity)
  * - Streaming: authenticated GET /api/tracks/{id}/stream with HTTP Range -> 206 Partial Content
- * - Storage: private Supabase Storage bucket ("songs") via server-side service key; B2 retained but disabled
+ * - Storage: songs in private Backblaze B2 (B2-first signed leases, Supabase fallback); user-uploaded artist photos in Supabase Storage via storage_lifecycle
  * - Lyrics: embedded ID3 USLT first, LRCLIB fallback cached in browser only (3 days)
  * - Media Session API: implemented in web/src/lib/playback-controller.ts
  */
