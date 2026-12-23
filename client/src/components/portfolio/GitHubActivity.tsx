@@ -6,13 +6,13 @@ import {
   describeEvent,
   GITHUB_USER,
   loadGitHub,
-  timeAgo,
   type ContributionDay,
   type GhEvent,
   type GhRepo,
   type GhUser,
 } from "@/lib/github";
 import { GlowCard, Reveal, SectionHeading } from "./Primitives";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const LEVEL_BG = ["rgba(92,200,255,0.06)", "rgba(92,200,255,0.25)", "rgba(92,200,255,0.45)", "rgba(92,200,255,0.7)", "#5cc8ff"];
 
@@ -73,6 +73,7 @@ function ContributionGrid({ days }: { days: ContributionDay[] }) {
 }
 
 function RepoCard({ repo }: { repo: GhRepo }) {
+  const { dict, timeAgo } = useLanguage();
   return (
     <a href={repo.html_url} target="_blank" rel="noreferrer" className="block h-full">
       <GlowCard tilt={false} className="min-w-0" innerClassName="flex h-full flex-col p-5">
@@ -80,7 +81,7 @@ function RepoCard({ repo }: { repo: GhRepo }) {
           <p className="min-w-0 break-words font-display text-lg font-semibold text-white">{repo.name}</p>
           <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-signal" />
         </div>
-        <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted-foreground">{repo.description ?? "No description."}</p>
+        <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted-foreground">{repo.description ?? dict.github.noDescription}</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
           {repo.language && (
             <span className="flex items-center gap-1.5">
@@ -88,7 +89,7 @@ function RepoCard({ repo }: { repo: GhRepo }) {
             </span>
           )}
           <span className="flex items-center gap-1"><Star className="h-3 w-3" /> {repo.stargazers_count}</span>
-          <span className="ml-auto">pushed {timeAgo(repo.pushed_at)}</span>
+          <span className="ml-auto">{dict.github.pushedPrefix} {timeAgo(repo.pushed_at)}</span>
         </div>
       </GlowCard>
     </a>
@@ -96,6 +97,7 @@ function RepoCard({ repo }: { repo: GhRepo }) {
 }
 
 export function GitHubActivity() {
+  const { dict, locale, formatNumber, timeAgo } = useLanguage();
   const [data, setData] = useState<{ user: GhUser | null; repos: GhRepo[]; events: GhEvent[]; contributions: ContributionDay[] | null } | null>(null);
 
   useEffect(() => {
@@ -119,9 +121,9 @@ export function GitHubActivity() {
       <SectionHeading
         id="github"
         index="05"
-        eyebrow="Live from GitHub"
-        title={<>Always <span className="text-signal-gradient italic">committing.</span></>}
-        description="Pulled live from the public GitHub API — repositories, contributions and the latest activity."
+        eyebrow={dict.github.eyebrow}
+        title={<>{dict.github.titlePre} <span className="text-signal-gradient italic">{dict.github.titleAccent}</span></>}
+        description={dict.github.description}
       />
 
       <div className="grid gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
@@ -131,11 +133,11 @@ export function GitHubActivity() {
             <GlowCard tilt={false} className="min-w-0" innerClassName="p-5 sm:p-8">
               <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="label-mono">Contributions · last 365 days</p>
+                  <p className="label-mono">{dict.github.contributionsLabel}</p>
                   <p className="mt-2 font-display text-4xl font-semibold text-white">
-                    {data ? total.toLocaleString() : "—"}
+                    {data ? formatNumber(total) : "—"}
                     <span className="mt-1 block text-base font-normal text-muted-foreground sm:ml-2 sm:mt-0 sm:inline">
-                      from {data?.user?.public_repos ?? "—"} public repos
+                      {dict.github.from} {data?.user?.public_repos ?? "—"} {dict.github.publicRepos}
                     </span>
                   </p>
                 </div>
@@ -154,7 +156,7 @@ export function GitHubActivity() {
                 <div className="h-[84px] animate-pulse rounded-lg bg-white/[0.03]" />
               )}
               <div className="mt-4 flex items-center justify-end gap-1.5 font-mono text-[10px] text-muted-foreground">
-                less {LEVEL_BG.map((c, i) => <span key={i} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: c }} />)} more
+                {dict.github.less} {LEVEL_BG.map((c, i) => <span key={i} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: c }} />)} {dict.github.more}
               </div>
             </GlowCard>
           </Reveal>
@@ -172,14 +174,14 @@ export function GitHubActivity() {
             <Reveal delay={0.1} className="min-w-0">
               <GlowCard tilt={false} className="min-w-0" innerClassName="h-full p-5 sm:p-6">
                 <p className="label-mono mb-4 flex items-center gap-2">
-                  <GitBranch className="h-3.5 w-3.5 text-signal" /> Recent activity
+                  <GitBranch className="h-3.5 w-3.5 text-signal" /> {dict.github.recentActivity}
                 </p>
                 <ul className="space-y-3">
                   {(data?.events ?? []).slice(0, 6).map((e) => (
                     <li key={e.id} className="flex gap-3 text-[13px]">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-signal/70" />
                       <div className="min-w-0">
-                        <p className="truncate text-white/80">{describeEvent(e)}</p>
+                        <p className="truncate text-white/80">{describeEvent(e, locale)}</p>
                         <p className="font-mono text-[10px] text-muted-foreground">{timeAgo(e.created_at)}</p>
                       </div>
                     </li>

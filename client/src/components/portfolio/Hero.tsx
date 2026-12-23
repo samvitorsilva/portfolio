@@ -3,11 +3,13 @@ import { ArrowDown, ArrowUpRight, Github } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GlowCard } from "./Primitives";
 import { VervfyScreenshot } from "./VervfyMock";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const STATUS_TEXT = "coding and learning languages";
 
 export function Hero() {
+  const { dict } = useLanguage();
+  const STATUS_TEXT = dict.hero.status;
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const playerY = useTransform(scrollYProgress, [0, 1], [0, -60]);
@@ -39,7 +41,7 @@ export function Hero() {
       window.clearTimeout(start);
       if (interval) window.clearInterval(interval);
     };
-  }, [reduce]);
+  }, [reduce, STATUS_TEXT]);
 
   const onMove = (e: React.PointerEvent) => {
     if (reduce || !finePointer) return;
@@ -91,8 +93,7 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
             className="mt-4 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg"
           >
-            I build whole systems, not mockups — a personal music player with its own backend, and a
-            desktop environment that runs in a browser tab.
+            {dict.hero.intro}
           </motion.p>
 
           <motion.div
@@ -106,7 +107,7 @@ export function Hero() {
               className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-signal px-6 py-3 text-sm font-semibold text-black shadow-[0_0_40px_rgba(92,200,255,0.35)] transition-all hover:shadow-[0_0_60px_rgba(92,200,255,0.6)] sm:justify-start"
             >
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              See the work
+              {dict.hero.ctaWork}
               <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
             </a>
             <a
@@ -136,7 +137,7 @@ export function Hero() {
             <VervfyScreenshot eager />
           </GlowCard>
           <div className="absolute -bottom-5 -left-6 hidden rounded-full border border-signal/20 bg-black/80 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-signal-soft backdrop-blur sm:block">
-            Vervfy · live
+            {dict.hero.liveBadge}
           </div>
           <div className="absolute -right-4 -top-5 hidden rounded-full border border-white/10 bg-black/80 px-3 py-1.5 font-mono text-[10px] text-muted-foreground backdrop-blur sm:block">
             Web Audio API

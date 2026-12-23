@@ -1,34 +1,35 @@
 import { motion } from "motion/react";
 import { ArrowUpRight, Github, Globe, Mail } from "lucide-react";
 import { Reveal } from "./Primitives";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export function Contact() {
+  const { dict } = useLanguage();
   return (
     <footer id="contact" className="relative z-10 scroll-mt-28 overflow-hidden border-t border-white/5 pt-20 sm:pt-28 md:pt-40">
       <div className="pointer-events-none absolute inset-x-0 bottom-[-40%] -z-10 h-[80%] bg-[radial-gradient(closest-side,rgba(37,99,235,0.35),transparent)]" />
       <div className="container">
         <Reveal>
-          <p className="label-mono text-signal">06 / Contact</p>
+          <p className="label-mono text-signal">{dict.contact.eyebrow}</p>
         </Reveal>
         <Reveal delay={0.05}>
           <h2 className="mt-6 font-display text-[clamp(2.4rem,10vw,7rem)] font-semibold leading-[0.95] tracking-tight text-white">
-            Got an idea?
+            {dict.contact.titlePre}
             <br />
-            <span className="text-signal-gradient italic">Let's build it whole.</span>
+            <span className="text-signal-gradient italic">{dict.contact.titleAccent}</span>
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-8 max-w-md text-base text-white/60 sm:text-lg">
-            The fastest way to reach me is email — for roles, freelance work, or just to talk systems.
-            I'm also on GitHub if you'd rather look at the code first.
+            {dict.contact.intro}
           </p>
         </Reveal>
 
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { href: "mailto:samuelvitorsilva70@gmail.com", icon: Mail, label: "Email", sub: "samuelvitorsilva70@gmail.com", external: false },
+            { href: "mailto:samuelvitorsilva70@gmail.com", icon: Mail, label: dict.contact.emailLabel, sub: "samuelvitorsilva70@gmail.com", external: false },
             { href: "https://github.com/samvitorsilva", icon: Github, label: "GitHub", sub: "@samvitorsilva", external: true },
-            { href: "https://vervfy.com", icon: Globe, label: "Vervfy", sub: "vervfy.com · live", external: true },
+            { href: "https://vervfy.com", icon: Globe, label: "Vervfy", sub: dict.contact.vervfySub, external: true },
           ].map((c, i) => (
             <Reveal key={c.label} delay={0.15 + i * 0.06}>
               <motion.a
@@ -54,7 +55,7 @@ export function Contact() {
 
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/5 py-8 font-mono text-[11px] text-muted-foreground sm:mt-24 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Sam Silva</p>
-          <p>Built with React, Tailwind & Motion</p>
+          <p>{dict.contact.builtWith}</p>
         </div>
       </div>
 

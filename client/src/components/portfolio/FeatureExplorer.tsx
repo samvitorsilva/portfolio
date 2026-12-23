@@ -22,6 +22,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GlowCard, SectionHeading } from "./Primitives";
 import { AlbumArt, Equalizer } from "./VervfyMock";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 /*
  * Security/architecture copy audited against the Vervfy production codebase
@@ -37,42 +38,14 @@ import { AlbumArt, Equalizer } from "./VervfyMock";
  * - Media Session API: implemented in web/src/lib/playback-controller.ts
  */
 
-const FEATURES = [
-  {
-    id: "playback",
-    label: "Playback",
-    icon: PlayCircle,
-    title: "A player that isn't an afterthought",
-    body: "Queue with “up next”, shuffle and repeat, a mini player, authenticated byte-range seeking, system media controls and a keyboard shortcut for everything.",
-    points: ["Byte-range streaming (206)", "Queue & mini player", "System media keys", "Full keyboard nav"],
-  },
-  {
-    id: "lyrics",
-    label: "Lyrics",
-    icon: Mic2,
-    title: "Synced lyrics, from the file or the web",
-    body: "Vervfy reads embedded ID3 lyrics first — plain and synced — then looks up the rest through LRCLIB. Fetched lyrics stay in your browser for three days, never on your account.",
-    points: ["Embedded ID3 (USLT)", "LRCLIB fallback", "Browser-only cache", "Custom lyrics saved to you"],
-  },
-  {
-    id: "visualizer",
-    label: "Visualizer",
-    icon: AudioLines,
-    title: "Your music, drawn in light",
-    body: "A Web Audio API visualizer that reacts to whatever's playing, sitting behind the artwork like an equalizer carved into glass.",
-    points: ["Web Audio API", "Real-time spectrum", "Artwork backdrop"],
-  },
-  {
-    id: "accounts",
-    label: "Accounts",
-    icon: ShieldCheck,
-    title: "Your library, isolated and locked",
-    body: "Its own auth: registration, bcrypt-hashed passwords, revocable signed sessions, CSRF protection and Redis-backed rate limiting. Every account gets a fully separate library.",
-    points: ["bcrypt (12 rounds)", "Revocable sessions", "CSRF protection", "Isolated libraries"],
-  },
+const FEATURE_META = [
+  { id: "playback", icon: PlayCircle },
+  { id: "lyrics", icon: Mic2 },
+  { id: "visualizer", icon: AudioLines },
+  { id: "accounts", icon: ShieldCheck },
 ] as const;
 
-type FeatureId = (typeof FEATURES)[number]["id"];
+type FeatureId = (typeof FEATURE_META)[number]["id"];
 
 /* ---------------- Playback demo: a working mini player ---------------- */
 
@@ -89,6 +62,8 @@ function fmt(sec: number) {
 }
 
 function PlaybackDemo() {
+  const { dict } = useLanguage();
+  const pb = dict.features.playback;
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -161,7 +136,7 @@ function PlaybackDemo() {
           max={track.dur}
           step={0.1}
           value={position}
-          aria-label="Seek"
+          aria-label={pb.seek}
           onChange={(e) => setPosition(Number(e.target.value))}
           className="slider w-full"
           style={{ ["--fill" as string]: `${pct}%` }}
@@ -175,28 +150,28 @@ function PlaybackDemo() {
       <div className="flex items-center justify-between text-white/60">
         <button
           onClick={() => setShuffle((s) => !s)}
-          aria-label="Shuffle"
+          aria-label={pb.shuffle}
           aria-pressed={shuffle}
           className={cn("rounded-full p-1.5 transition-colors hover:text-white", shuffle && "text-signal")}
         >
           <Shuffle className="h-4 w-4" />
         </button>
-        <button onClick={() => advance(-1)} aria-label="Previous track" className="rounded-full p-1.5 transition-colors hover:text-white">
+        <button onClick={() => advance(-1)} aria-label={pb.previous} className="rounded-full p-1.5 transition-colors hover:text-white">
           <SkipBack className="h-5 w-5" />
         </button>
         <button
           onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? "Pause" : "Play"}
+          aria-label={playing ? pb.pause : pb.play}
           className="grid h-11 w-11 place-items-center rounded-full bg-signal text-black shadow-[0_0_28px_rgba(92,200,255,0.55)] transition-transform hover:scale-105"
         >
           {playing ? <Pause className="h-5 w-5 fill-black" /> : <Play className="ml-0.5 h-5 w-5 fill-black" />}
         </button>
-        <button onClick={() => advance(1)} aria-label="Next track" className="rounded-full p-1.5 transition-colors hover:text-white">
+        <button onClick={() => advance(1)} aria-label={pb.next} className="rounded-full p-1.5 transition-colors hover:text-white">
           <SkipForward className="h-5 w-5" />
         </button>
         <button
           onClick={() => setRepeat((r) => !r)}
-          aria-label="Repeat"
+          aria-label={pb.repeat}
           aria-pressed={repeat}
           className={cn("rounded-full p-1.5 transition-colors hover:text-white", repeat && "text-signal")}
         >
@@ -207,7 +182,7 @@ function PlaybackDemo() {
       <div className="flex items-center gap-3">
         <button
           onClick={() => setLiked((l) => !l)}
-          aria-label="Like track"
+          aria-label={pb.like}
           aria-pressed={liked}
           className="shrink-0 rounded-full p-1.5 transition-transform hover:scale-110"
         >
@@ -220,7 +195,7 @@ function PlaybackDemo() {
             min={0}
             max={100}
             value={volume}
-            aria-label="Volume"
+            aria-label={pb.volume}
             onChange={(e) => setVolume(Number(e.target.value))}
             className="slider w-full max-w-[110px]"
             style={{ ["--fill" as string]: `${volume}%` }}
@@ -228,7 +203,7 @@ function PlaybackDemo() {
           <span className="font-mono text-[10px]">{volume}%</span>
         </div>
         <p className="truncate font-mono text-[10px] text-muted-foreground">
-          up next · <span className="text-white/80">{upNext.title}</span>
+          {pb.upNext} · <span className="text-white/80">{upNext.title}</span>
         </p>
       </div>
       <style>{`
@@ -253,6 +228,8 @@ const LYRIC_LINES = [
 ];
 
 function LyricsDemo() {
+  const { dict } = useLanguage();
+  const ly = dict.features.lyrics;
   const reduce = useReducedMotion();
   const [pos, setPos] = useState(0);
   const [playing, setPlaying] = useState(!reduce);
@@ -283,10 +260,10 @@ function LyricsDemo() {
   return (
     <div className="flex h-full flex-col p-6">
       <div className="flex items-center justify-between">
-        <p className="label-mono text-signal">synced · click a line to jump</p>
+        <p className="label-mono text-signal">{ly.heading}</p>
         <button
           onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? "Pause lyrics demo" : "Play lyrics demo"}
+          aria-label={playing ? ly.pauseDemo : ly.playDemo}
           className="grid h-8 w-8 place-items-center rounded-full border border-signal/30 bg-signal/10 text-signal transition-colors hover:bg-signal/20"
         >
           {playing ? <Pause className="h-3.5 w-3.5 fill-signal" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-signal" />}
@@ -316,7 +293,7 @@ function LyricsDemo() {
         ))}
       </div>
       <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
-        <Fingerprint className="h-3 w-3 text-signal" /> embedded ID3 USLT · synced timestamps · LRCLIB fallback
+        <Fingerprint className="h-3 w-3 text-signal" /> {ly.footer}
       </div>
     </div>
   );
@@ -325,6 +302,8 @@ function LyricsDemo() {
 /* ---------------- Visualizer demo: live analyser bars ---------------- */
 
 function VisualizerDemo() {
+  const { dict } = useLanguage();
+  const vz = dict.features.visualizer;
   const reduce = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -474,7 +453,7 @@ function VisualizerDemo() {
   return (
     <div className="flex h-full flex-col p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="label-mono text-signal">web audio · analyser node</p>
+        <p className="label-mono text-signal">{vz.label}</p>
         <button
           onClick={toggle}
           className={cn(
@@ -483,19 +462,19 @@ function VisualizerDemo() {
           )}
         >
           {on ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />}
-          {on ? "Stop sound" : "Play a sound"}
+          {on ? vz.stopSound : vz.playSound}
         </button>
       </div>
       <div className="flex min-h-0 flex-1 items-end justify-center gap-3 pt-4">
         <AlbumArt hue={210} spinning={on && !reduce} className="hidden h-16 w-16 shrink-0 rounded-xl min-[420px]:block sm:h-24 sm:w-24" />
-        <canvas ref={canvasRef} width={560} height={220} className="h-full max-h-[220px] w-full min-w-0 flex-1" aria-label="Live audio spectrum visualizer" />
+        <canvas ref={canvasRef} width={560} height={220} className="h-full max-h-[220px] w-full min-w-0 flex-1" aria-label={vz.canvasLabel} />
       </div>
       <p className="mt-3 font-mono text-[10px] text-muted-foreground">
         {fallback
-          ? "Sound blocked by the browser — showing the simulated spectrum instead."
+          ? vz.fallback
           : on
-            ? "A synth loop is playing through an AnalyserNode — real audio, drawn live. Stop it any time."
-            : "Press play: a synth loop runs through the Web Audio analyser and the bars react to real audio."}
+            ? vz.playing
+            : vz.idle}
       </p>
     </div>
   );
@@ -506,6 +485,8 @@ function VisualizerDemo() {
 type AuthStage = "form" | "checking" | "done";
 
 function AccountsDemo() {
+  const { dict } = useLanguage();
+  const ac = dict.features.accounts;
   const [stage, setStage] = useState<AuthStage>("form");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -523,7 +504,7 @@ function AccountsDemo() {
     const effectiveName = name.trim() || "Sam Silva";
     const effectiveEmail = email.trim() || "you@example.com";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)) {
-      setError("That email doesn't look complete — check it and retry.");
+      setError(ac.errorInvalidEmail);
       return;
     }
     setError("");
@@ -555,12 +536,12 @@ function AccountsDemo() {
             className="w-full max-w-[300px] rounded-2xl border border-signal/20 bg-black/50 p-5 backdrop-blur"
           >
             <ShieldCheck className="h-6 w-6 text-signal" />
-            <p className="mt-3 font-display text-lg font-semibold text-white">Try the sign-in flow</p>
+            <p className="mt-3 font-display text-lg font-semibold text-white">{ac.heading}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              A front-end demo of Vervfy's account step — nothing is sent or stored.
+              {ac.sub}
             </p>
             <label className="mt-4 block">
-              <span className="label-mono">name</span>
+              <span className="label-mono">{ac.nameLabel}</span>
               <span className="mt-1.5 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
                 <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <input
@@ -573,7 +554,7 @@ function AccountsDemo() {
               </span>
             </label>
             <label className="mt-3 block">
-              <span className="label-mono">email</span>
+              <span className="label-mono">{ac.emailLabel}</span>
               <span className="mt-1.5 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
                 <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <input
@@ -604,11 +585,11 @@ function AccountsDemo() {
                     transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
                     className="h-3.5 w-3.5 rounded-full border-2 border-black/30 border-t-black"
                   />
-                  Checking…
+                  {ac.checking}
                 </>
               ) : (
                 <>
-                  <Lock className="h-3.5 w-3.5" /> Sign in (demo)
+                  <Lock className="h-3.5 w-3.5" /> {ac.signIn}
                 </>
               )}
             </button>
@@ -629,20 +610,20 @@ function AccountsDemo() {
               <span className="grid h-6 w-6 place-items-center rounded-full bg-signal/15 text-signal">
                 <Check className="h-3.5 w-3.5" />
               </span>
-              <p className="font-display text-lg font-semibold text-white">Library unlocked</p>
+              <p className="font-display text-lg font-semibold text-white">{ac.unlocked}</p>
             </div>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-              signed in as {name.trim()} · session ✓ · csrf ✓ · bcrypt ✓
+              {ac.signedInAs} {name.trim()} · session ✓ · csrf ✓ · bcrypt ✓
             </p>
             <div className="mt-4 space-y-1.5">
               {[
-                { label: "Your tracks", on: true },
-                { label: "Your playlists", on: true },
-                { label: "Anyone else's library", on: false },
+                { label: ac.yourTracks, on: true },
+                { label: ac.yourPlaylists, on: true },
+                { label: ac.othersLibrary, on: false },
               ].map((r) => (
                 <div key={r.label} className="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2 text-[12px]">
                   <span className="text-white/80">{r.label}</span>
-                  <span className={cn("font-mono text-[10px]", r.on ? "text-signal" : "text-red-300")}>{r.on ? "access ✓" : "blocked ✕"}</span>
+                  <span className={cn("font-mono text-[10px]", r.on ? "text-signal" : "text-red-300")}>{r.on ? ac.access : ac.blocked}</span>
                 </div>
               ))}
             </div>
@@ -650,7 +631,7 @@ function AccountsDemo() {
               onClick={reset}
               className="mt-4 min-h-11 w-full touch-manipulation rounded-full border border-white/15 px-4 py-2.5 text-xs font-medium text-white/80 transition-colors hover:border-signal/40 hover:text-white active:scale-[0.98]"
             >
-              Sign out and try again
+              {ac.signOut}
             </button>
           </motion.div>
         )}
@@ -667,7 +648,9 @@ function Preview({ id }: { id: FeatureId }) {
 }
 
 export function FeatureExplorer() {
-  const [active, setActive] = useState<FeatureId>(FEATURES[0].id);
+  const { dict } = useLanguage();
+  const FEATURES = FEATURE_META.map((m, i) => ({ ...m, ...dict.features.items[i] }));
+  const [active, setActive] = useState<FeatureId>(FEATURE_META[0].id);
   const feature = FEATURES.find((f) => f.id === active)!;
 
   return (
@@ -675,9 +658,9 @@ export function FeatureExplorer() {
       <SectionHeading
         id="explore"
         index="04"
-        eyebrow="Inside Vervfy"
-        title={<>What's <span className="text-signal-gradient italic">under the glass.</span></>}
-        description="Four systems working together. Pick one — every demo below actually works."
+        eyebrow={dict.features.eyebrow}
+        title={<>{dict.features.titlePre} <span className="text-signal-gradient italic">{dict.features.titleAccent}</span></>}
+        description={dict.features.description}
       />
 
       <div className="grid gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
@@ -731,8 +714,8 @@ export function FeatureExplorer() {
                   ))}
                 </ul>
                 <p className="mt-auto pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  <span className="hidden md:inline">→ try it on the right</span>
-                  <span className="md:hidden">↓ try it below</span>
+                  <span className="hidden md:inline">{dict.features.tryRight}</span>
+                  <span className="md:hidden">{dict.features.tryBelow}</span>
                 </p>
               </motion.div>
             </AnimatePresence>

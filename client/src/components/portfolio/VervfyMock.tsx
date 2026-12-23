@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Heart, ListMusic, Mic2, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const QUEUE = [
   { title: "Which One", artist: "JYT", len: "3:08", hue: 205 },
@@ -70,7 +71,7 @@ export function AlbumArt({ hue, className, spinning = true }: { hue: number; cla
 export function VervfyScreenshot({
   className,
   src = "/vervfy-real-screenshot.jpg",
-  alt = "Vervfy showing synced lyrics for Don't Stop by JYT with playback controls",
+  alt,
   eager = false,
 }: {
   className?: string;
@@ -78,11 +79,12 @@ export function VervfyScreenshot({
   alt?: string;
   eager?: boolean;
 }) {
+  const { dict } = useLanguage();
   return (
     <div className={cn("overflow-hidden bg-black", className)}>
       <img
         src={src}
-        alt={alt}
+        alt={alt ?? dict.mock.screenshotAlt}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
         className="block h-auto w-full"
@@ -93,6 +95,7 @@ export function VervfyScreenshot({
 
 /** Full Vervfy player UI, self-animating (no audio). */
 export function VervfyPlayerMock({ compact = false, className }: { compact?: boolean; className?: string }) {
+  const { dict } = useLanguage();
   const [track, setTrack] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [liked, setLiked] = useState(true);
@@ -154,7 +157,7 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
 
         <div className="flex min-w-0 flex-col">
           <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            <Mic2 className="h-3 w-3 text-signal" /> synced lyrics
+            <Mic2 className="h-3 w-3 text-signal" /> {dict.mock.syncedLyrics}
           </div>
           <div className="space-y-1.5 text-[11px] leading-tight">
             <p className="text-white/35">city lights are calling me home</p>
@@ -191,17 +194,17 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
 
             <div className="mt-2 flex items-center justify-between text-white/60">
               <Shuffle className="h-3.5 w-3.5" />
-              <button aria-label="Previous" onClick={() => { setTrack((t) => (t - 1 + QUEUE.length) % QUEUE.length); setProgress(0); }}>
+              <button aria-label={dict.mock.previous} onClick={() => { setTrack((t) => (t - 1 + QUEUE.length) % QUEUE.length); setProgress(0); }}>
                 <SkipBack className="h-4 w-4 hover:text-white" />
               </button>
               <button
-                aria-label={playing ? "Pause" : "Play"}
+                aria-label={playing ? dict.mock.pause : dict.mock.play}
                 onClick={() => setPlaying((p) => !p)}
                 className="grid h-9 w-9 place-items-center rounded-full bg-signal text-black shadow-[0_0_24px_rgba(92,200,255,0.55)] transition-transform hover:scale-105"
               >
                 {playing ? <Pause className="h-4 w-4 fill-black" /> : <Play className="ml-0.5 h-4 w-4 fill-black" />}
               </button>
-              <button aria-label="Next" onClick={next}>
+              <button aria-label={dict.mock.next} onClick={next}>
                 <SkipForward className="h-4 w-4 hover:text-white" />
               </button>
               <Repeat className="h-3.5 w-3.5" />
@@ -215,7 +218,7 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
           <div className="flex min-w-0 items-center gap-3">
             <ListMusic className="h-4 w-4 shrink-0 text-signal" />
             <div className="min-w-0 flex-1">
-              <p className="mb-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">visualizer</p>
+              <p className="mb-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">{dict.mock.visualizer}</p>
               <svg viewBox={`0 0 ${BARS * 4} 30`} preserveAspectRatio="none" className="h-8 w-full">
                 <defs>
                   <linearGradient id="viz" x1="0" y1="1" x2="0" y2="0">
@@ -243,7 +246,7 @@ export function VervfyPlayerMock({ compact = false, className }: { compact?: boo
             </div>
           </div>
           <div className="hidden items-center gap-3 sm:flex">
-            <button aria-label="Like" onClick={() => setLiked((l) => !l)}>
+            <button aria-label={dict.mock.like} onClick={() => setLiked((l) => !l)}>
               <Heart className={cn("h-4 w-4 transition-colors", liked ? "fill-signal text-signal" : "text-white/50")} />
             </button>
             <div className="flex items-center gap-2 text-white/50">

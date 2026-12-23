@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useState, type ComponentType } from "react";
 import { GlowCard, Reveal, TechPill } from "./Primitives";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 type AppId = "browse" | "sound" | "files" | "calendar" | "calc" | "text" | "code" | "settings";
 
@@ -28,13 +29,14 @@ const APPS: {
   { id: "sound", name: "Novae Sound", icon: Music, tint: "#818cf8" },
   { id: "files", name: "Novae Files", icon: FolderOpen, tint: "#38bdf8" },
   { id: "calendar", name: "Novae Calendar", icon: CalendarDays, tint: "#f472b6" },
-  { id: "calc", name: "Calculator", icon: Calculator, tint: "#94a3b8" },
+  { id: "calc", name: "calc", icon: Calculator, tint: "#94a3b8" },
   { id: "text", name: "Novae Text", icon: FileText, tint: "#fbbf24" },
   { id: "code", name: "Novae Code", icon: Code2, tint: "#4ade80" },
-  { id: "settings", name: "Settings", icon: Settings, tint: "#cbd5e1" },
+  { id: "settings", name: "settings", icon: Settings, tint: "#cbd5e1" },
 ];
 
-const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
+function buildWindowContent(dict: ReturnType<typeof useLanguage>["dict"]): Record<AppId, React.ReactNode> {
+  return {
   browse: (
     <div className="p-4">
       <div className="rounded-lg bg-white/5 px-3 py-2 font-mono text-[12px] text-muted-foreground sm:py-1.5 sm:text-[11px]">novae://home</div>
@@ -70,7 +72,7 @@ const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
   files: (
     <div className="grid grid-cols-[62px_minmax(0,1fr)] text-[11px] sm:grid-cols-[90px_minmax(0,1fr)]">
       <div className="border-r border-white/5 p-3 space-y-2 text-white/60">
-        <p className="text-signal">Desktop</p><p>Documents</p><p>Music</p><p>Downloads</p>
+        <p className="text-signal">{dict.novae.filesSidebar[0]}</p><p>{dict.novae.filesSidebar[1]}</p><p>{dict.novae.filesSidebar[2]}</p><p>{dict.novae.filesSidebar[3]}</p>
       </div>
       <div className="grid grid-cols-3 gap-3 p-4">
         {["notes.md", "wallpapers", "boot.wav", "script.js", "todo.txt", "photo.png"].map((f) => (
@@ -85,7 +87,7 @@ const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
     <div className="p-4">
       <p className="mb-2 font-display text-sm font-semibold text-white">December 2026</p>
       <div className="grid grid-cols-7 gap-1 text-center font-mono text-[10px] text-muted-foreground">
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i}>{d}</span>)}
+        {dict.novae.weekdays.map((d, i) => <span key={i}>{d}</span>)}
         {Array.from({ length: 21 }).map((_, i) => (
           <span key={i} className={cn("rounded py-1", i === 15 ? "bg-signal text-black" : i === 10 ? "bg-signal/20 text-signal" : "text-white/70")}>{i + 1}</span>
         ))}
@@ -105,7 +107,7 @@ const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
   text: (
     <div className="p-4 font-mono text-[11px] leading-relaxed text-white/80">
       <p className="text-signal"># Novae OS</p>
-      <p className="mt-2">A functional web-based desktop inspired by macOS Tahoe and Arch Linux.</p>
+      <p className="mt-2">{dict.novae.textBody}</p>
       <p className="mt-2 text-white/40">_</p>
     </div>
   ),
@@ -119,18 +121,28 @@ const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
   ),
   settings: (
     <div className="space-y-3 p-4 text-[11px]">
-      {[["Theme", "Dark"], ["Wallpaper", "Navy Aurora"], ["System", "Web · ES modules"], ["Storage", "localStorage"]].map(([k, v]) => (
+      {dict.novae.settingsRows.map(([k, v]) => (
         <div key={k} className="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2">
           <span className="text-white/70">{k}</span><span className="text-signal">{v}</span>
         </div>
       ))}
     </div>
   ),
-};
+  };
+}
 
 function NovaeDesktop() {
+  const { dict } = useLanguage();
+  const WINDOW_CONTENT = buildWindowContent(dict);
+  const apps = APPS.map((a) =>
+    a.id === "calc"
+      ? { ...a, name: dict.novae.appCalculator }
+      : a.id === "settings"
+        ? { ...a, name: dict.novae.appSettings }
+        : a,
+  );
   const [open, setOpen] = useState<AppId | null>("browse");
-  const app = APPS.find((a) => a.id === open);
+  const app = apps.find((a) => a.id === open);
 
   return (
     <div className="relative h-[362px] w-full select-none overflow-hidden rounded-[inherit] bg-[radial-gradient(120%_90%_at_20%_0%,#1d3a7a_0%,#0b1222_45%,#02030a_100%)] sm:aspect-[16/10.5] sm:h-auto">
@@ -147,9 +159,9 @@ function NovaeDesktop() {
         <div className="flex items-center gap-3">
           <span className="text-signal">◆</span>
           <span>{app?.name ?? "Finder"}</span>
-          <span className="hidden text-white/40 min-[480px]:inline">File</span>
-          <span className="hidden text-white/40 min-[480px]:inline">Edit</span>
-          <span className="hidden text-white/40 min-[480px]:inline">View</span>
+          <span className="hidden text-white/40 min-[480px]:inline">{dict.novae.menuFile}</span>
+          <span className="hidden text-white/40 min-[480px]:inline">{dict.novae.menuEdit}</span>
+          <span className="hidden text-white/40 min-[480px]:inline">{dict.novae.menuView}</span>
         </div>
         <span className="hidden min-[380px]:inline">Dec 22 · 16:11</span>
       </div>
@@ -169,7 +181,7 @@ function NovaeDesktop() {
             className="absolute left-1/2 top-[7%] z-10 w-[94%] max-w-[360px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:top-[14%] sm:w-[82%] sm:max-w-[320px]"
           >
             <div className="flex h-9 items-center gap-1.5 border-b border-white/5 px-3 sm:h-8">
-              <button onClick={() => setOpen(null)} aria-label="Close" className="h-3.5 w-3.5 rounded-full bg-[#ff5f57] sm:h-3 sm:w-3" />
+              <button onClick={() => setOpen(null)} aria-label={dict.novae.close} className="h-3.5 w-3.5 rounded-full bg-[#ff5f57] sm:h-3 sm:w-3" />
               <span className="h-3.5 w-3.5 rounded-full bg-[#febc2e] sm:h-3 sm:w-3" />
               <span className="h-3.5 w-3.5 rounded-full bg-[#28c840] sm:h-3 sm:w-3" />
               <span className="ml-2 flex items-center gap-1.5 text-[12px] font-medium text-white/80 sm:text-[11px]">
@@ -185,7 +197,7 @@ function NovaeDesktop() {
       {/* dock */}
       <div className="absolute inset-x-0 bottom-2 z-20 flex justify-center">
         <div className="flex max-w-[calc(100%-16px)] items-end gap-1 rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-2 backdrop-blur-xl sm:gap-1.5 sm:px-3">
-          {APPS.map((a) => (
+          {apps.map((a) => (
             <button
               key={a.id}
               onClick={() => setOpen(a.id)}
@@ -214,6 +226,7 @@ function NovaeDesktop() {
 }
 
 export function NovaeShowcase() {
+  const { dict } = useLanguage();
   return (
     <section className="container relative z-10 py-20 sm:py-28 md:py-36">
       <div id="novae" className="grid scroll-mt-28 items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -221,13 +234,13 @@ export function NovaeShowcase() {
           <GlowCard radius={24} tilt={false} innerClassName="bg-black">
             <NovaeDesktop />
           </GlowCard>
-          <p className="label-mono mt-4 text-center">Click the dock. Drag the window.</p>
+          <p className="label-mono mt-4 text-center">{dict.novae.hint}</p>
         </Reveal>
 
         <div className="order-1 lg:order-2">
           <Reveal>
             <div className="mb-6 flex items-center gap-4">
-              <span className="label-mono text-signal">03 / Featured</span>
+              <span className="label-mono text-signal">{dict.novae.featured}</span>
               <span className="h-px flex-1 bg-gradient-to-r from-signal/40 to-transparent" />
             </div>
           </Reveal>
@@ -238,14 +251,12 @@ export function NovaeShowcase() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
-              A functional desktop environment that lives in a browser tab. Boot animation, login,
-              a real window manager — drag, resize, minimize — a dock, a menu bar, and eight working
-              apps, all in pure HTML, CSS and JavaScript.
+              {dict.novae.intro}
             </p>
           </Reveal>
           <Reveal delay={0.15}>
             <ul className="mt-8 grid max-w-lg grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-white/70">
-              {["Window manager", "Dock & menu bar", "Boot + login", "Novae Browse", "Novae Sound", "Novae Files", "Novae Code (live preview)", "Themes & wallpapers"].map((f) => (
+              {dict.novae.features.map((f) => (
                 <li key={f} className="flex items-center gap-2">
                   <span className="h-1 w-1 rounded-full bg-signal shadow-[0_0_8px_#5cc8ff]" />
                   {f}
@@ -267,7 +278,7 @@ export function NovaeShowcase() {
               rel="noreferrer"
               className="group mt-10 inline-flex items-center gap-2 rounded-full border border-white/10 px-5 py-2.5 text-sm text-white transition-colors hover:border-signal/40 hover:bg-signal/[0.06]"
             >
-              <Github className="h-4 w-4" /> View on GitHub
+              <Github className="h-4 w-4" /> {dict.novae.githubCta}
               <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </Reveal>

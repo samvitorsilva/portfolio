@@ -1,18 +1,19 @@
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Github, Menu, X } from "lucide-react";
+import { Github, Languages, Menu, X } from "lucide-react";
 import { useState } from "react";
-
-const LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#vervfy", label: "Vervfy" },
-  { href: "#novae", label: "Novae-OS" },
-  { href: "#explore", label: "Inside" },
-  { href: "#github", label: "GitHub" },
-  { href: "#contact", label: "Contact" },
-];
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export function Nav() {
+  const { dict, locale, toggleLocale } = useLanguage();
+  const LINKS = [
+    { href: "#about", label: dict.nav.about },
+    { href: "#vervfy", label: dict.nav.vervfy },
+    { href: "#novae", label: dict.nav.novae },
+    { href: "#explore", label: dict.nav.inside },
+    { href: "#github", label: dict.nav.github },
+    { href: "#contact", label: dict.nav.contact },
+  ];
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -54,6 +55,15 @@ export function Nav() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={toggleLocale}
+            aria-label={dict.nav.language}
+            title={dict.nav.language}
+            className="flex h-10 items-center gap-1.5 rounded-full border border-white/10 px-2.5 font-mono text-[11px] font-semibold text-white/70 transition-colors hover:border-signal/40 hover:text-signal"
+          >
+            <Languages className="h-4 w-4" />
+            {locale === "pt-BR" ? "PT" : "EN"}
+          </button>
           <a
             href="https://github.com/samvitorsilva"
             target="_blank"
@@ -66,7 +76,7 @@ export function Nav() {
           <button
             className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white md:hidden"
             onClick={() => setOpen((o) => !o)}
-            aria-label="Menu"
+            aria-label={dict.nav.menu}
             aria-expanded={open}
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}

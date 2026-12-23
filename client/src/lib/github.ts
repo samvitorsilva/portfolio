@@ -116,8 +116,31 @@ export async function loadGitHub(): Promise<Snapshot> {
   return snapshot;
 }
 
-export function describeEvent(e: GhEvent): string {
+export function describeEvent(e: GhEvent, locale: "en" | "pt-BR" = "en"): string {
   const repo = e.repo.name.split("/")[1];
+  const pt = locale === "pt-BR";
+  if (pt) {
+    switch (e.type) {
+      case "PushEvent":
+        return `${e.payload.size ?? e.payload.commits?.length ?? 1} commit(s) enviados para ${repo}`;
+      case "CreateEvent":
+        return `${e.payload.ref_type ?? "recurso"} criado${e.payload.ref ? ` ${e.payload.ref}` : ""} em ${repo}`;
+      case "PullRequestEvent":
+        return `${e.payload.action === "closed" ? "Fechou" : "Abriu"} um pull request em ${repo}`;
+      case "IssuesEvent":
+        return `${e.payload.action === "closed" ? "Fechou" : "Abriu"} uma issue em ${repo}`;
+      case "WatchEvent":
+        return `Deu estrela em ${repo}`;
+      case "ForkEvent":
+        return `Forkou ${repo}`;
+      case "DeleteEvent":
+        return `${e.payload.ref_type} ${e.payload.ref ?? ""} excluído em ${repo}`;
+      case "PublicEvent":
+        return `Tornou ${repo} público`;
+      default:
+        return `Atividade em ${repo}`;
+    }
+  }
   switch (e.type) {
     case "PushEvent":
       return `Pushed ${e.payload.size ?? e.payload.commits?.length ?? 1} commit(s) to ${repo}`;

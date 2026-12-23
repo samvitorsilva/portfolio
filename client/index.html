@@ -20,6 +20,31 @@
     <link
       href="https://api.fontshare.com/v2/css?f[]=red-hat-display@400,500,600,700&display=swap"
       rel="stylesheet" />
+    <script>
+      // Detect browser language before first paint: pt-* -> pt-BR, otherwise en.
+      // A saved manual choice (nav toggle) wins over detection.
+      (function () {
+        var locale = "en";
+        try {
+          var saved = localStorage.getItem("samfolio:locale");
+          if (saved === "pt-BR" || saved === "en") {
+            locale = saved;
+          } else {
+            var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+            var first = (langs[0] || "").toLowerCase();
+            if (first === "pt" || first.indexOf("pt-") === 0) {
+              locale = "pt-BR";
+            }
+          }
+        } catch (e) {}
+        document.documentElement.lang = locale;
+        if (locale === "pt-BR") {
+          document.title = "Sam Silva — Sistemas, Players e Desktops";
+          var m = document.querySelector('meta[name="description"]');
+          if (m) m.content = "Sam Silva constrói sistemas completos — Vervfy, um player de música pessoal na web, e Novae-OS, um ambiente desktop no navegador.";
+        }
+      })();
+    </script>
   </head>
 
   <body>

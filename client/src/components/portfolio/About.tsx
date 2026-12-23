@@ -1,46 +1,27 @@
 import { motion } from "motion/react";
 import { Braces, Languages, Terminal } from "lucide-react";
 import { GlowCard, Reveal, SectionHeading } from "./Primitives";
+import { useLanguage } from "@/i18n/LanguageContext";
 
-const TRAITS = [
-  {
-    icon: Braces,
-    title: "Build from the ground up",
-    body: "Auth, streaming, storage, UI — I'd rather own the whole stack than glue together someone else's.",
-  },
-  {
-    icon: Languages,
-    title: "Always learning",
-    body: "New languages, human or programming. Every project is a reason to learn one more.",
-  },
-  {
-    icon: Terminal,
-    title: "Detail as default",
-    body: "Keyboard shortcuts, offline fallbacks, byte-range seeking. The small things make software feel alive.",
-  },
-];
-
-const TIMELINE = [
-  { date: "2026 · 05", text: "Started on GitHub" },
-  { date: "2026 · 07", text: "Shipped Novae-OS, a desktop in the browser" },
-  { date: "2026 · 09", text: "Started Vervfy — FastAPI + Next.js" },
-  { date: "Now", text: "Building, refining, learning" },
-];
+const TRAIT_ICONS = [Braces, Languages, Terminal];
 
 export function About() {
+  const { dict } = useLanguage();
+  const TRAITS = dict.about.traits.map((t, i) => ({ ...t, icon: TRAIT_ICONS[i] }));
+  const TIMELINE = dict.about.timeline;
   return (
     <section className="container relative z-10 py-20 sm:py-28 md:py-40">
       <SectionHeading
         id="about"
         index="01"
-        eyebrow="About"
+        eyebrow={dict.about.eyebrow}
         title={
           <>
-            An engineer who ships{" "}
-            <span className="text-signal-gradient italic">the whole machine.</span>
+            {dict.about.titlePre}{" "}
+            <span className="text-signal-gradient italic">{dict.about.titleAccent}</span>
           </>
         }
-        description="I'm Sam — a developer who likes to take an idea all the way from the first line of a backend to the last pixel of the interface. Most of my work lives in the browser: players, desktops, apps that feel like apps."
+        description={dict.about.description}
       />
 
       <div className="grid gap-6 md:grid-cols-[180px_minmax(0,1fr)]">
@@ -64,7 +45,7 @@ export function About() {
 
           <Reveal delay={0.1}>
             <GlowCard tilt={false} innerClassName="p-6">
-              <p className="label-mono mb-6 text-signal">System log</p>
+              <p className="label-mono mb-6 text-signal">{dict.about.systemLog}</p>
               <ol className="relative space-y-6 border-l border-signal/15 pl-6">
                 {TIMELINE.map((t, i) => (
                   <motion.li

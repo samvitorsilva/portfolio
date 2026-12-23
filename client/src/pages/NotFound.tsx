@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home } from "lucide-react";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 // Hosting answers this path with HTTP 404 while still serving the app.
 const NOT_FOUND_PATH = "/404";
@@ -10,6 +11,7 @@ const NOT_FOUND_PATH = "/404";
 // Render for unknown routes and for items the server confirmed missing (e.g. `/page/:id`).
 // The redirect is irreversible: never render while loading, on other errors, or before auth resolves.
 export default function NotFound() {
+  const { dict } = useLanguage();
   const [, setLocation] = useLocation();
 
   useEffect(() => {
@@ -44,13 +46,13 @@ export default function NotFound() {
           <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
 
           <h2 className="text-xl font-semibold text-slate-700 mb-4">
-            Page Not Found
+            {dict.notFound.title}
           </h2>
 
           <p className="text-slate-600 mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
+            {dict.notFound.body1}
             <br />
-            It may have been moved or deleted.
+            {dict.notFound.body2}
           </p>
 
           <div
@@ -62,7 +64,7 @@ export default function NotFound() {
               className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <Home className="w-4 h-4 mr-2" />
-              Go Home
+              {dict.notFound.goHome}
             </Button>
           </div>
         </CardContent>
