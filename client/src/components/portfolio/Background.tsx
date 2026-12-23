@@ -20,7 +20,6 @@ function MatrixTrail() {
     const streams = Array.from({ length: 36 }, (_, index) => ({
       anchor: (index + 0.5) / 36,
       phase: Math.random() * 700,
-      speed: 0.06 + Math.random() * 0.07,
       length: 7 + (index % 7),
     }));
     let width = 0;
@@ -45,7 +44,7 @@ function MatrixTrail() {
       pointer.y = event.clientY;
     };
 
-    const draw = (time: number) => {
+    const draw = () => {
       const pointerActive = pointer.x > -500;
       if (pointerActive) {
         current.x += (pointer.x - current.x) * 0.08;
@@ -59,14 +58,14 @@ function MatrixTrail() {
         const cursorInfluence = pointerActive ? Math.max(0, 1 - distance / 250) : 0;
         const influence = 0.28 + cursorInfluence * 0.72;
         const x = baseX + (pointerActive ? (current.x - baseX) * cursorInfluence * 0.16 : 0);
-        const travel = (time * stream.speed + stream.phase) % (height + 760);
+        const travel = stream.phase % (height + 760);
         const headY = travel - 380 + (pointerActive ? (current.y - height / 2) * cursorInfluence * 0.08 : 0);
 
         for (let row = 0; row < stream.length; row += 1) {
           const y = headY - row * 17;
           if (y < -24 || y > height + 24) continue;
           const fade = (1 - row / stream.length) * influence;
-          const glyph = MATRIX_GLYPHS[Math.floor((time / 90 + row + stream.phase) % MATRIX_GLYPHS.length)];
+          const glyph = MATRIX_GLYPHS[Math.floor((row + stream.phase) % MATRIX_GLYPHS.length)];
           const alpha = row === 0 ? 0.14 * influence + cursorInfluence * 0.22 : 0.025 + fade * 0.2;
           context.fillStyle = `rgba(92, 200, 255, ${alpha})`;
           context.fillText(glyph, x, y);
