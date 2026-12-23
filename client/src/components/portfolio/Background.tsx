@@ -1,5 +1,93 @@
-import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
-import { useEffect } from "react";
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { useEffect, useRef } from "react";
+
+const MATRIX_GLYPHS = "01<>[]{}/*+−=ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/** Sparse blue data trails that gather around the pointer without competing with content. */
+function MatrixTrail() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const pointer = { x: -1000, y: -1000 };
+    const current = { x: -1000, y: -1000 };
+    const streams = Array.from({ length: 28 }, (_, index) => ({
+      offset: (index - 14) * 18 + (index % 3) * 4,
+      phase: Math.random() * 700,
+      speed: 0.045 + Math.random() * 0.055,
+      length: 5 + (index % 6),
+    }));
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.font = "12px JetBrains Mono, monospace";
+      context.textAlign = "center";
+    };
+
+    const onMove = (event: PointerEvent) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    };
+
+    const draw = (time: number) => {
+      current.x += (pointer.x - current.x) * 0.08;
+      current.y += (pointer.y - current.y) * 0.08;
+      context.clearRect(0, 0, width, height);
+
+      if (pointer.x > -500) {
+        streams.forEach((stream) => {
+          const distance = Math.abs(stream.offset);
+          const influence = Math.max(0, 1 - distance / 290);
+          if (!influence) return;
+          const x = current.x + stream.offset;
+          const travel = (time * stream.speed + stream.phase) % 620;
+          const headY = current.y + travel - 310;
+
+          for (let row = 0; row < stream.length; row += 1) {
+            const y = headY - row * 16;
+            if (y < -24 || y > height + 24) continue;
+            const fade = (1 - row / stream.length) * influence;
+            const glyph = MATRIX_GLYPHS[Math.floor((time / 90 + row + stream.phase) % MATRIX_GLYPHS.length)];
+            context.fillStyle = `rgba(92, 200, 255, ${0.035 + fade * 0.12})`;
+            context.fillText(glyph, x, y);
+          }
+        });
+      }
+
+      frame = requestAnimationFrame(draw);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    frame = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, [reduce]);
+
+  if (reduce) return null;
+  return <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-[1] opacity-80" />;
+}
 
 /**
  * Cursor-following spotlight over the animated grid (21st.dev "Spotlight" feel).
@@ -35,6 +123,7 @@ export function Spotlight() {
 export function GridBackground() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-ink">
+      <MatrixTrail />
       {/* grid */}
       <div
         className="absolute inset-0 opacity-70"
