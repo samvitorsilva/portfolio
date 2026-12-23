@@ -86,15 +86,15 @@ function Preview({ id }: { id: string }) {
     );
   if (id === "visualizer")
     return (
-      <div className="flex h-full items-end justify-center gap-4 p-6">
+      <div className="flex h-full min-w-0 items-end justify-center gap-3 overflow-hidden p-4 sm:gap-4 sm:p-6">
         <div className="relative">
-          <AlbumArt hue={210} className="h-36 w-36 rounded-2xl" />
+          <AlbumArt hue={210} className="h-20 w-20 rounded-xl sm:h-36 sm:w-36 sm:rounded-2xl" />
         </div>
-        <div className="flex h-full items-end gap-[4px]">
+        <div className="flex h-full min-w-0 items-end gap-[2px] sm:gap-[4px]">
           {Array.from({ length: 22 }).map((_, i) => (
             <motion.span
               key={i}
-              className="w-[5px] rounded-full bg-gradient-to-t from-blue-700/20 via-blue-500 to-signal shadow-[0_0_10px_rgba(92,200,255,0.4)]"
+              className="w-[3px] shrink-0 rounded-full bg-gradient-to-t from-blue-700/20 via-blue-500 to-signal shadow-[0_0_10px_rgba(92,200,255,0.4)]"
               animate={reduce ? { height: 40 } : { height: [12, 40 + ((i * 53) % 90), 20, 70, 12] }}
               transition={{ duration: 1.1 + (i % 4) * 0.2, repeat: Infinity, delay: i * 0.03 }}
               style={{ height: 40 }}
