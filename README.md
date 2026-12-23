@@ -1,14 +1,34 @@
-# Sam — Portfolio
+# Sam Silva — Portfolio
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+A focused portfolio for **Sam Silva**, showcasing products built at the intersection of software, music, and experimentation.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+The site presents Sam’s work through a dark, high-contrast visual language: deep blue surfaces, cyan light, technical typography, ambient motion, and a cursor-aware Matrix trail. It is designed to feel more like an instrument panel than a conventional developer portfolio—precise, atmospheric, and personal.
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+## Featured work
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+### Vervfy
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+A music-focused web app built around listening, lyrics, and discovery. Vervfy brings together a polished playback experience, synced lyrics, artist libraries, and a visual system made for spending time with music.
+
+The portfolio includes real Vervfy captures, including the player experience for **“Don’t Stop” by JYT** and an artist library featuring **AJ Vitanzza**, alongside track references such as **“Which One” by JYT** and **“Means I Care” by Tate McRae**.
+
+### Novae-OS
+
+A separate exploration of operating-system ideas, interface systems, and futuristic product design. Novae-OS represents the more experimental side of Sam’s work: structured, technical, and interested in how software can become an environment rather than just a tool.
+
+## The portfolio
+
+This is a snapshot of Sam’s current direction as a developer and builder. It highlights:
+
+- Product thinking expressed through real interfaces
+- Music and media experiences with attention to detail
+- Experimental systems such as Novae-OS
+- A preference for distinctive, considered visual design over generic templates
+
+[Visit the live portfolio](https://samfolio-2c7dghrr.manus.space/)
+
+## Identity
+
+**Sam Silva**
+
+Building, learning, and exploring the space between code, interfaces, and ideas.
