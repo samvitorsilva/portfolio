@@ -17,11 +17,11 @@ function MatrixTrail() {
 
     const pointer = { x: -1000, y: -1000 };
     const current = { x: -1000, y: -1000 };
-    const streams = Array.from({ length: 28 }, (_, index) => ({
-      offset: (index - 14) * 18 + (index % 3) * 4,
+    const streams = Array.from({ length: 36 }, (_, index) => ({
+      offset: (index - 18) * 15 + (index % 3) * 4,
       phase: Math.random() * 700,
-      speed: 0.045 + Math.random() * 0.055,
-      length: 5 + (index % 6),
+      speed: 0.06 + Math.random() * 0.07,
+      length: 7 + (index % 7),
     }));
     let width = 0;
     let height = 0;
@@ -56,15 +56,16 @@ function MatrixTrail() {
           const influence = Math.max(0, 1 - distance / 290);
           if (!influence) return;
           const x = current.x + stream.offset;
-          const travel = (time * stream.speed + stream.phase) % 620;
-          const headY = current.y + travel - 310;
+          const travel = (time * stream.speed + stream.phase) % 760;
+          const headY = current.y + travel - 380;
 
           for (let row = 0; row < stream.length; row += 1) {
-            const y = headY - row * 16;
+            const y = headY - row * 17;
             if (y < -24 || y > height + 24) continue;
             const fade = (1 - row / stream.length) * influence;
             const glyph = MATRIX_GLYPHS[Math.floor((time / 90 + row + stream.phase) % MATRIX_GLYPHS.length)];
-            context.fillStyle = `rgba(92, 200, 255, ${0.035 + fade * 0.12})`;
+            const alpha = row === 0 ? 0.34 * influence : 0.06 + fade * 0.22;
+            context.fillStyle = `rgba(92, 200, 255, ${alpha})`;
             context.fillText(glyph, x, y);
           }
         });
@@ -86,7 +87,7 @@ function MatrixTrail() {
   }, [reduce]);
 
   if (reduce) return null;
-  return <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-[1] opacity-80" />;
+  return <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-[1] opacity-100" />;
 }
 
 /**
