@@ -1,9 +1,41 @@
 import { cn } from "@/lib/utils";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { AudioLines, Fingerprint, Mic2, PlayCircle, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import {
+  AudioLines,
+  Check,
+  Fingerprint,
+  Heart,
+  Lock,
+  Mail,
+  Mic2,
+  Pause,
+  Play,
+  PlayCircle,
+  Repeat,
+  ShieldCheck,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  User,
+  Volume2,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GlowCard, SectionHeading } from "./Primitives";
 import { AlbumArt, Equalizer } from "./VervfyMock";
+
+/*
+ * Security/architecture copy audited against the Vervfy production codebase
+ * (github.com/samvitorsilva/Vervfy):
+ * - Passwords: bcrypt.hashpw(..., gensalt(rounds=12)) in auth.py
+ * - Sessions: signed cookie + Postgres AuthSession allowlist (revocable, logout deletes row)
+ * - CSRF: session token verified via verify_csrf (form) / verify_api_csrf (X-CSRF-Token header)
+ * - Rate limiting: Redis-backed limits in auth.py (vervfy:ratelimit:*) + connect gateway
+ * - Isolation: per-user tenant ownership (user_id on tracks/playlists/favorites, FK tenant integrity)
+ * - Streaming: authenticated GET /api/tracks/{id}/stream with HTTP Range -> 206 Partial Content
+ * - Storage: private Supabase Storage bucket ("songs") via server-side service key; B2 retained but disabled
+ * - Lyrics: embedded ID3 USLT first, LRCLIB fallback cached in browser only (3 days)
+ * - Media Session API: implemented in web/src/lib/playback-controller.ts
+ */
 
 const FEATURES = [
   {
@@ -12,7 +44,7 @@ const FEATURES = [
     icon: PlayCircle,
     title: "A player that isn't an afterthought",
     body: "Queue with “up next”, shuffle and repeat, a mini player, authenticated byte-range seeking, system media controls and a keyboard shortcut for everything.",
-    points: ["Byte-range streaming", "Queue & mini player", "System media keys", "Full keyboard nav"],
+    points: ["Byte-range streaming (206)", "Queue & mini player", "System media keys", "Full keyboard nav"],
   },
   {
     id: "lyrics",
@@ -20,7 +52,7 @@ const FEATURES = [
     icon: Mic2,
     title: "Synced lyrics, from the file or the web",
     body: "Vervfy reads embedded ID3 lyrics first — plain and synced — then looks up the rest through LRCLIB. Fetched lyrics stay in your browser for three days, never on your account.",
-    points: ["Embedded ID3", "LRCLIB fallback", "Browser-only cache", "Custom lyrics saved to you"],
+    points: ["Embedded ID3 (USLT)", "LRCLIB fallback", "Browser-only cache", "Custom lyrics saved to you"],
   },
   {
     id: "visualizer",
@@ -35,96 +67,597 @@ const FEATURES = [
     label: "Accounts",
     icon: ShieldCheck,
     title: "Your library, isolated and locked",
-    body: "Its own auth: registration, bcrypt-hashed passwords, session auth, CSRF protection and rate limiting. Every account gets a fully separate library.",
-    points: ["bcrypt + sessions", "CSRF protection", "Rate limiting", "Isolated libraries"],
+    body: "Its own auth: registration, bcrypt-hashed passwords, revocable signed sessions, CSRF protection and Redis-backed rate limiting. Every account gets a fully separate library.",
+    points: ["bcrypt (12 rounds)", "Revocable sessions", "CSRF protection", "Isolated libraries"],
   },
+] as const;
+
+type FeatureId = (typeof FEATURES)[number]["id"];
+
+/* ---------------- Playback demo: a working mini player ---------------- */
+
+const DEMO_QUEUE = [
+  { title: "Which One", artist: "JYT", dur: 188, hue: 205 },
+  { title: "Means I Care", artist: "Tate McRae", dur: 212, hue: 225 },
+  { title: "No Pressure", artist: "JYT", dur: 189, hue: 190 },
+  { title: "Interstellar Drift", artist: "Novae Ensemble", dur: 204, hue: 260 },
 ];
 
-function Preview({ id }: { id: string }) {
+function fmt(sec: number) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function PlaybackDemo() {
   const reduce = useReducedMotion();
-  if (id === "playback")
-    return (
-      <div className="flex h-full flex-col justify-end gap-4 p-6">
-        <p className="label-mono text-signal">up next</p>
-        {["Which One · JYT", "Means I Care · Tate McRae", "No Pressure · JYT"].map((t, i) => (
-          <motion.div
-            key={t}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3"
-          >
-            <span className="font-mono text-[11px] text-muted-foreground">0{i + 1}</span>
-            <AlbumArt hue={200 + i * 20} className="h-10 w-10 rounded-lg" spinning={false} />
-            <div className="min-w-0">
-              <p className="truncate text-sm text-white">{t}</p>
-              <p className="text-[11px] text-muted-foreground">0{i + 2}:14</p>
-            </div>
-            {i === 0 && <Equalizer bars={5} className="ml-auto" playing={!reduce} />}
-          </motion.div>
-        ))}
-      </div>
-    );
-  if (id === "lyrics")
-    return (
-      <div className="flex h-full flex-col justify-center gap-3 p-6 text-center">
-        {["city lights are calling me home", "headlights carving the dark", "and the road is mine tonight"].map((l, i) => (
-          <motion.p
-            key={l}
-            initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-            animate={{ opacity: i === 1 ? 1 : 0.3, y: 0, filter: i === 1 ? "blur(0px)" : "blur(1.5px)" }}
-            transition={{ delay: i * 0.15, duration: 0.6 }}
-            className={cn("font-display", i === 1 ? "text-2xl font-semibold text-white" : "text-lg text-white")}
-          >
-            {l}
-          </motion.p>
-        ))}
-        <div className="mx-auto mt-4 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
-          <Fingerprint className="h-3 w-3 text-signal" /> ID3 USLT · sync
-        </div>
-      </div>
-    );
-  if (id === "visualizer")
-    return (
-      <div className="flex h-full min-w-0 items-end justify-center gap-3 overflow-hidden p-4 sm:gap-4 sm:p-6">
-        <div className="relative">
-          <AlbumArt hue={210} className="h-16 w-16 shrink-0 rounded-xl min-[400px]:h-20 min-[400px]:w-20 sm:h-36 sm:w-36 sm:rounded-2xl" />
-        </div>
-        <div className="flex h-full min-w-0 items-end gap-[2px] min-[400px]:gap-[3px] sm:gap-[4px]">
-          {Array.from({ length: 22 }).map((_, i) => (
-            <motion.span
-              key={i}
-              className="w-[3px] shrink-0 rounded-full bg-gradient-to-t from-blue-700/20 via-blue-500 to-signal shadow-[0_0_10px_rgba(92,200,255,0.4)]"
-              animate={reduce ? { height: 40 } : { height: [12, 40 + ((i * 53) % 90), 20, 70, 12] }}
-              transition={{ duration: 1.1 + (i % 4) * 0.2, repeat: Infinity, delay: i * 0.03 }}
-              style={{ height: 40 }}
-            />
-          ))}
-        </div>
-      </div>
-    );
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [position, setPosition] = useState(42);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [volume, setVolume] = useState(70);
+  const track = DEMO_QUEUE[index];
+
+  const advance = (dir: 1 | -1) => {
+    setIndex((i) => {
+      if (dir === 1 && shuffle) {
+        let n = i;
+        while (n === i && DEMO_QUEUE.length > 1) n = Math.floor(Math.random() * DEMO_QUEUE.length);
+        return n;
+      }
+      return (i + dir + DEMO_QUEUE.length) % DEMO_QUEUE.length;
+    });
+    setPosition(0);
+  };
+
+  useEffect(() => {
+    if (!playing || reduce) return;
+    const id = setInterval(() => {
+      setPosition((p) => {
+        if (p + 0.25 >= track.dur) {
+          if (repeat) return 0;
+          advance(1);
+          return 0;
+        }
+        return p + 0.25;
+      });
+    }, 250);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, reduce, index, track.dur, repeat, shuffle]);
+
+  const pct = Math.min(100, (position / track.dur) * 100);
+  const upNext = DEMO_QUEUE[(index + 1) % DEMO_QUEUE.length];
+
   return (
-    <div className="grid h-full place-items-center p-6">
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="w-full max-w-[260px] rounded-2xl border border-signal/20 bg-black/50 p-5 backdrop-blur"
-      >
-        <ShieldCheck className="h-6 w-6 text-signal" />
-        <p className="mt-3 font-display text-lg font-semibold text-white">Library unlocked</p>
-        <p className="mt-1 font-mono text-[11px] text-muted-foreground">session ✓ · csrf ✓ · bcrypt ✓</p>
-        <div className="mt-4 flex gap-1.5">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < 12 ? "bg-signal" : "bg-white/10")} />
-          ))}
+    <div className="flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
+      <div className="flex items-center gap-3">
+        <AlbumArt hue={track.hue} spinning={playing && !reduce} className="h-14 w-14 shrink-0 rounded-xl" />
+        <div className="min-w-0 flex-1">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={track.title + index}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <p className="truncate font-display text-lg font-semibold leading-tight text-white">{track.title}</p>
+              <p className="truncate text-xs text-muted-foreground">{track.artist}</p>
+            </motion.div>
+          </AnimatePresence>
+          <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+            GET /api/tracks/…/stream · <span className="text-signal">206 Partial</span>
+          </p>
         </div>
-      </motion.div>
+        {playing && <Equalizer bars={5} playing={!reduce} className="shrink-0" />}
+      </div>
+
+      <div>
+        <input
+          type="range"
+          min={0}
+          max={track.dur}
+          step={0.1}
+          value={position}
+          aria-label="Seek"
+          onChange={(e) => setPosition(Number(e.target.value))}
+          className="slider w-full"
+          style={{ ["--fill" as string]: `${pct}%` }}
+        />
+        <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground">
+          <span>{fmt(position)}</span>
+          <span>{fmt(track.dur)}</span>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between text-white/60">
+        <button
+          onClick={() => setShuffle((s) => !s)}
+          aria-label="Shuffle"
+          aria-pressed={shuffle}
+          className={cn("rounded-full p-1.5 transition-colors hover:text-white", shuffle && "text-signal")}
+        >
+          <Shuffle className="h-4 w-4" />
+        </button>
+        <button onClick={() => advance(-1)} aria-label="Previous track" className="rounded-full p-1.5 transition-colors hover:text-white">
+          <SkipBack className="h-5 w-5" />
+        </button>
+        <button
+          onClick={() => setPlaying((p) => !p)}
+          aria-label={playing ? "Pause" : "Play"}
+          className="grid h-11 w-11 place-items-center rounded-full bg-signal text-black shadow-[0_0_28px_rgba(92,200,255,0.55)] transition-transform hover:scale-105"
+        >
+          {playing ? <Pause className="h-5 w-5 fill-black" /> : <Play className="ml-0.5 h-5 w-5 fill-black" />}
+        </button>
+        <button onClick={() => advance(1)} aria-label="Next track" className="rounded-full p-1.5 transition-colors hover:text-white">
+          <SkipForward className="h-5 w-5" />
+        </button>
+        <button
+          onClick={() => setRepeat((r) => !r)}
+          aria-label="Repeat"
+          aria-pressed={repeat}
+          className={cn("rounded-full p-1.5 transition-colors hover:text-white", repeat && "text-signal")}
+        >
+          <Repeat className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={() => setLiked((l) => !l)}
+          aria-label="Like track"
+          aria-pressed={liked}
+          className="shrink-0 rounded-full p-1.5 transition-transform hover:scale-110"
+        >
+          <Heart className={cn("h-4 w-4 transition-colors", liked ? "fill-signal text-signal" : "text-white/50")} />
+        </button>
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-white/50">
+          <Volume2 className="h-4 w-4 shrink-0" />
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={volume}
+            aria-label="Volume"
+            onChange={(e) => setVolume(Number(e.target.value))}
+            className="slider w-full max-w-[110px]"
+            style={{ ["--fill" as string]: `${volume}%` }}
+          />
+          <span className="font-mono text-[10px]">{volume}%</span>
+        </div>
+        <p className="truncate font-mono text-[10px] text-muted-foreground">
+          up next · <span className="text-white/80">{upNext.title}</span>
+        </p>
+      </div>
+      <style>{`
+        .slider { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px; outline: none;
+          background: linear-gradient(to right, #5cc8ff var(--fill, 0%), rgba(255,255,255,0.12) var(--fill, 0%)); cursor: pointer; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+          background: #fff; border: 2px solid #5cc8ff; box-shadow: 0 0 10px rgba(92,200,255,0.7); cursor: pointer; }
+        .slider::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #5cc8ff; cursor: pointer; }
+      `}</style>
     </div>
   );
 }
 
+/* ---------------- Lyrics demo: synced, click a line to seek ---------------- */
+
+const LYRIC_LINES = [
+  { t: 0, text: "city lights are calling me home" },
+  { t: 4, text: "headlights carving the dark" },
+  { t: 8, text: "and the road is mine tonight" },
+  { t: 12, text: "turn it up until the speakers glow" },
+  { t: 16, text: "we were never lost, just driving slow" },
+];
+
+function LyricsDemo() {
+  const reduce = useReducedMotion();
+  const [pos, setPos] = useState(0);
+  const [playing, setPlaying] = useState(!reduce);
+  const raf = useRef<number>(0);
+  const last = useRef<number>(0);
+
+  useEffect(() => {
+    if (!playing) return;
+    last.current = performance.now();
+    const tick = (now: number) => {
+      const dt = (now - last.current) / 1000;
+      last.current = now;
+      setPos((p) => (p + dt >= 22 ? 0 : p + dt));
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
+  }, [playing]);
+
+  const active = useMemo(() => {
+    let a = 0;
+    LYRIC_LINES.forEach((l, i) => {
+      if (pos >= l.t) a = i;
+    });
+    return a;
+  }, [pos]);
+
+  return (
+    <div className="flex h-full flex-col p-6">
+      <div className="flex items-center justify-between">
+        <p className="label-mono text-signal">synced · click a line to jump</p>
+        <button
+          onClick={() => setPlaying((p) => !p)}
+          aria-label={playing ? "Pause lyrics demo" : "Play lyrics demo"}
+          className="grid h-8 w-8 place-items-center rounded-full border border-signal/30 bg-signal/10 text-signal transition-colors hover:bg-signal/20"
+        >
+          {playing ? <Pause className="h-3.5 w-3.5 fill-signal" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-signal" />}
+        </button>
+      </div>
+      <div className="flex flex-1 flex-col justify-center gap-2 text-left">
+        {LYRIC_LINES.map((line, i) => (
+          <motion.button
+            key={line.t}
+            onClick={() => {
+              setPos(line.t);
+              setPlaying(true);
+            }}
+            animate={{
+              opacity: i === active ? 1 : 0.32,
+              scale: i === active ? 1 : 0.97,
+              filter: i === active ? "blur(0px)" : "blur(0.6px)",
+            }}
+            transition={{ duration: 0.45 }}
+            className={cn(
+              "origin-left text-left font-display leading-snug transition-colors",
+              i === active ? "text-2xl font-semibold text-white sm:text-[1.7rem]" : "text-base text-white hover:text-white/70 sm:text-lg",
+            )}
+          >
+            {line.text}
+          </motion.button>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+        <Fingerprint className="h-3 w-3 text-signal" /> embedded ID3 USLT · synced timestamps · LRCLIB fallback
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Visualizer demo: live analyser bars ---------------- */
+
+function VisualizerDemo() {
+  const reduce = useReducedMotion();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const ctxRef = useRef<AudioContext | null>(null);
+  const musicRef = useRef<{ timer: ReturnType<typeof setInterval>; nodes: AudioNode[] } | null>(null);
+  const [on, setOn] = useState(false);
+  const [fallback, setFallback] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const g = canvas.getContext("2d");
+    if (!g) return;
+    let raf = 0;
+    const draw = () => {
+      const { width: W, height: H } = canvas;
+      g.clearRect(0, 0, W, H);
+      const bars = 36;
+      const bw = W / bars;
+      const data = analyserRef.current ? new Uint8Array(analyserRef.current.frequencyBinCount) : null;
+      if (data && analyserRef.current) analyserRef.current.getByteFrequencyData(data);
+      const t = performance.now() / 1000;
+      for (let i = 0; i < bars; i++) {
+        let v: number;
+        if (data) {
+          const raw = data[Math.floor((i / bars) * data.length * 0.72)] / 255;
+          v = Math.min(1, Math.pow(raw, 0.55) * 1.25);
+        } else if (reduce) {
+          v = 0.35;
+        } else {
+          v = 0.3 + 0.5 * Math.abs(Math.sin(t * 1.7 + i * 0.55) * Math.cos(t * 0.9 + i * 0.21));
+        }
+        const h = Math.max(4, v * (H - 8));
+        const grad = g.createLinearGradient(0, H, 0, H - h);
+        grad.addColorStop(0, "rgba(37,99,235,0.25)");
+        grad.addColorStop(0.6, "#3b82f6");
+        grad.addColorStop(1, "#5cc8ff");
+        g.fillStyle = grad;
+        g.beginPath();
+        g.roundRect(i * bw + bw * 0.22, H - h, bw * 0.56, h, 3);
+        g.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [reduce]);
+
+  const stopMusic = () => {
+    if (musicRef.current) {
+      clearInterval(musicRef.current.timer);
+      for (const n of musicRef.current.nodes) {
+        try {
+          n.disconnect();
+        } catch {
+          /* already disconnected */
+        }
+      }
+      musicRef.current = null;
+    }
+    analyserRef.current = null;
+  };
+
+  useEffect(() => stopMusic, []);
+
+  const toggle = async () => {
+    if (on) {
+      stopMusic();
+      setOn(false);
+      return;
+    }
+    try {
+      if (!ctxRef.current) {
+        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        ctxRef.current = new AC();
+      }
+      const ctx = ctxRef.current;
+      await ctx.resume();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.72;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.16;
+      gain.connect(analyser);
+      analyser.connect(ctx.destination);
+      analyserRef.current = analyser;
+
+      // Broadband layer: looped noise through a sweeping low-pass filter gives
+      // every frequency bin energy, so the whole spectrum dances — not just
+      // the few bins a pure tone would light up.
+      const noiseLen = ctx.sampleRate * 2;
+      const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+      const noiseData = noiseBuf.getChannelData(0);
+      for (let i = 0; i < noiseLen; i++) noiseData[i] = Math.random() * 2 - 1;
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      noiseSrc.loop = true;
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseFilter.type = "lowpass";
+      noiseFilter.frequency.value = 3800;
+      noiseFilter.Q.value = 2.5;
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.value = 0.32;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.6;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 2600;
+      lfo.connect(lfoGain);
+      lfoGain.connect(noiseFilter.frequency);
+      noiseSrc.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(gain);
+      noiseSrc.start();
+      lfo.start();
+
+      // Synthesized bass/arpeggio loop routed through the same analyser, so
+      // the bars react to real audio with no CORS/autoplay surprises.
+      const notes = [110, 164.81, 220, 261.63, 329.63, 261.63, 220, 164.81];
+      let step = 0;
+      const playStep = () => {
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const noteGain = ctx.createGain();
+        osc.type = step % 2 === 0 ? "triangle" : "sine";
+        osc.frequency.value = notes[step % notes.length] * (step % 8 >= 6 ? 2 : 1);
+        noteGain.gain.setValueAtTime(0.9, t);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        osc.connect(noteGain);
+        noteGain.connect(gain);
+        osc.start(t);
+        osc.stop(t + 0.35);
+        step += 1;
+      };
+      playStep();
+      const timer = setInterval(playStep, 240);
+      musicRef.current = { timer, nodes: [noiseSrc, lfo, noiseGain, gain] };
+      setFallback(false);
+      setOn(true);
+    } catch {
+      // Web Audio unavailable/blocked: fall back to the simulated spectrum.
+      setFallback(true);
+      stopMusic();
+      setOn(true);
+    }
+  };
+
+  return (
+    <div className="flex h-full flex-col p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <p className="label-mono text-signal">web audio · analyser node</p>
+        <button
+          onClick={toggle}
+          className={cn(
+            "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+            on ? "bg-signal/15 text-signal ring-1 ring-signal/40" : "bg-signal text-black hover:bg-white",
+          )}
+        >
+          {on ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />}
+          {on ? "Stop sound" : "Play a sound"}
+        </button>
+      </div>
+      <div className="flex min-h-0 flex-1 items-end justify-center gap-3 pt-4">
+        <AlbumArt hue={210} spinning={on && !reduce} className="hidden h-16 w-16 shrink-0 rounded-xl min-[420px]:block sm:h-24 sm:w-24" />
+        <canvas ref={canvasRef} width={560} height={220} className="h-full max-h-[220px] w-full min-w-0 flex-1" aria-label="Live audio spectrum visualizer" />
+      </div>
+      <p className="mt-3 font-mono text-[10px] text-muted-foreground">
+        {fallback
+          ? "Sound blocked by the browser — showing the simulated spectrum instead."
+          : on
+            ? "A synth loop is playing through an AnalyserNode — real audio, drawn live. Stop it any time."
+            : "Press play: a synth loop runs through the Web Audio analyser and the bars react to real audio."}
+      </p>
+    </div>
+  );
+}
+
+/* ---------------- Accounts demo: sign in, see isolation ---------------- */
+
+type AuthStage = "form" | "checking" | "done";
+
+function AccountsDemo() {
+  const [stage, setStage] = useState<AuthStage>("form");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) {
+      setError("Add a name and email to try the demo.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("That email doesn't look complete — check it and retry.");
+      return;
+    }
+    setError("");
+    setStage("checking");
+    timer.current = setTimeout(() => setStage("done"), 1100);
+  };
+
+  const reset = () => {
+    setStage("form");
+    setName("");
+    setEmail("");
+    setError("");
+  };
+
+  return (
+    <div className="grid h-full place-items-center p-6">
+      <AnimatePresence mode="wait">
+        {stage !== "done" ? (
+          <motion.form
+            key="form"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3 }}
+            onSubmit={submit}
+            className="w-full max-w-[300px] rounded-2xl border border-signal/20 bg-black/50 p-5 backdrop-blur"
+          >
+            <ShieldCheck className="h-6 w-6 text-signal" />
+            <p className="mt-3 font-display text-lg font-semibold text-white">Try the sign-in flow</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              A front-end demo of Vervfy's account step — nothing is sent or stored.
+            </p>
+            <label className="mt-4 block">
+              <span className="label-mono">name</span>
+              <span className="mt-1.5 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Sam Silva"
+                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+                />
+              </span>
+            </label>
+            <label className="mt-3 block">
+              <span className="label-mono">email</span>
+              <span className="mt-1.5 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+                />
+              </span>
+            </label>
+            {error && <p className="mt-3 text-[11px] text-red-300">{error}</p>}
+            <button
+              type="submit"
+              disabled={stage === "checking"}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-signal px-4 py-2.5 text-sm font-semibold text-black transition-all hover:bg-white disabled:opacity-60"
+            >
+              {stage === "checking" ? (
+                <>
+                  <motion.span
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
+                    className="h-3.5 w-3.5 rounded-full border-2 border-black/30 border-t-black"
+                  />
+                  Checking…
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5" /> Sign in (demo)
+                </>
+              )}
+            </button>
+            <p className="mt-3 text-center font-mono text-[9px] leading-relaxed text-muted-foreground">
+              bcrypt · revocable session · CSRF token
+            </p>
+          </motion.form>
+        ) : (
+          <motion.div
+            key="done"
+            initial={{ scale: 0.94, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ type: "spring", stiffness: 260, damping: 24 }}
+            className="w-full max-w-[320px] rounded-2xl border border-signal/20 bg-black/50 p-5 backdrop-blur"
+          >
+            <div className="flex items-center gap-2">
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-signal/15 text-signal">
+                <Check className="h-3.5 w-3.5" />
+              </span>
+              <p className="font-display text-lg font-semibold text-white">Library unlocked</p>
+            </div>
+            <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+              signed in as {name.trim()} · session ✓ · csrf ✓ · bcrypt ✓
+            </p>
+            <div className="mt-4 space-y-1.5">
+              {[
+                { label: "Your tracks", on: true },
+                { label: "Your playlists", on: true },
+                { label: "Anyone else's library", on: false },
+              ].map((r) => (
+                <div key={r.label} className="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2 text-[12px]">
+                  <span className="text-white/80">{r.label}</span>
+                  <span className={cn("font-mono text-[10px]", r.on ? "text-signal" : "text-red-300")}>{r.on ? "access ✓" : "blocked ✕"}</span>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={reset}
+              className="mt-4 w-full rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white/80 transition-colors hover:border-signal/40 hover:text-white"
+            >
+              Sign out and try again
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Preview({ id }: { id: FeatureId }) {
+  if (id === "playback") return <PlaybackDemo />;
+  if (id === "lyrics") return <LyricsDemo />;
+  if (id === "visualizer") return <VisualizerDemo />;
+  return <AccountsDemo />;
+}
+
 export function FeatureExplorer() {
-  const [active, setActive] = useState(FEATURES[0].id);
+  const [active, setActive] = useState<FeatureId>(FEATURES[0].id);
   const feature = FEATURES.find((f) => f.id === active)!;
 
   return (
@@ -134,17 +667,19 @@ export function FeatureExplorer() {
         index="04"
         eyebrow="Inside Vervfy"
         title={<>What's <span className="text-signal-gradient italic">under the glass.</span></>}
-        description="Four systems working together. Pick one to look inside."
+        description="Four systems working together. Pick one — every demo below actually works."
       />
 
       <div className="grid gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
         <div className="hidden md:block" />
         <div className="grid min-w-0 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
           <LayoutGroup id="features">
-            <div className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+            <div className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label="Vervfy features">
               {FEATURES.map((f) => (
                 <button
                   key={f.id}
+                  role="tab"
+                  aria-selected={active === f.id}
                   onClick={() => setActive(f.id)}
                   className="relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-3.5 text-left text-sm"
                 >
@@ -185,9 +720,13 @@ export function FeatureExplorer() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-auto pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <span className="hidden md:inline">→ try it on the right</span>
+                  <span className="md:hidden">↓ try it below</span>
+                </p>
               </motion.div>
             </AnimatePresence>
-            <div className="relative min-h-[300px] overflow-hidden border-t border-white/5 sm:min-h-[340px] bg-[radial-gradient(circle_at_50%_30%,rgba(37,99,235,0.25),transparent_70%)] md:border-l md:border-t-0">
+            <div className="relative min-h-[340px] overflow-hidden border-t border-white/5 bg-[radial-gradient(circle_at_50%_30%,rgba(37,99,235,0.25),transparent_70%)] sm:min-h-[360px] md:border-l md:border-t-0">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={feature.id}

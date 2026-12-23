@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { ArrowUpRight, Github, Globe } from "lucide-react";
+import { ArrowUpRight, Github, Globe, Mail } from "lucide-react";
 import { Reveal } from "./Primitives";
 
 export function Contact() {
@@ -19,20 +19,21 @@ export function Contact() {
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-8 max-w-md text-base text-white/60 sm:text-lg">
-            The fastest way to reach me is on GitHub — open an issue, a discussion, or just say hi.
+            The fastest way to reach me is email — for roles, freelance work, or just to talk systems.
+            I'm also on GitHub if you'd rather look at the code first.
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-2">
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { href: "https://github.com/samvitorsilva", icon: Github, label: "GitHub", sub: "@samvitorsilva" },
-            { href: "https://vervfy.com", icon: Globe, label: "Vervfy", sub: "vervfy.com · live" },
+            { href: "mailto:samuelvitorsilva70@gmail.com", icon: Mail, label: "Email", sub: "samuelvitorsilva70@gmail.com", external: false },
+            { href: "https://github.com/samvitorsilva", icon: Github, label: "GitHub", sub: "@samvitorsilva", external: true },
+            { href: "https://vervfy.com", icon: Globe, label: "Vervfy", sub: "vervfy.com · live", external: true },
           ].map((c, i) => (
             <Reveal key={c.label} delay={0.15 + i * 0.06}>
               <motion.a
                 href={c.href}
-                target="_blank"
-                rel="noreferrer"
+                {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})}
                 whileHover={{ y: -4 }}
                 className="glass-sheen group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-colors hover:border-signal/40 hover:bg-signal/[0.05] sm:p-6"
               >
@@ -42,7 +43,7 @@ export function Contact() {
                   </span>
                   <div>
                     <p className="font-display text-xl font-semibold text-white">{c.label}</p>
-                    <p className="font-mono text-[12px] text-muted-foreground">{c.sub}</p>
+                    <p className="break-all font-mono text-[12px] text-muted-foreground">{c.sub}</p>
                   </div>
                 </div>
                 <ArrowUpRight className="h-5 w-5 text-muted-foreground transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-signal" />
