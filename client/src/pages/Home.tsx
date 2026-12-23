@@ -10,7 +10,7 @@ import { VervfyShowcase } from "@/components/portfolio/VervfyShowcase";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen overflow-x-clip">
       <GridBackground />
       <Spotlight />
       <Nav />

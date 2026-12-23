@@ -68,13 +68,13 @@ const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
     </div>
   ),
   files: (
-    <div className="grid grid-cols-[90px_1fr] text-[11px]">
+    <div className="grid grid-cols-[62px_minmax(0,1fr)] text-[11px] sm:grid-cols-[90px_minmax(0,1fr)]">
       <div className="border-r border-white/5 p-3 space-y-2 text-white/60">
         <p className="text-signal">Desktop</p><p>Documents</p><p>Music</p><p>Downloads</p>
       </div>
       <div className="grid grid-cols-3 gap-3 p-4">
         {["notes.md", "wallpapers", "boot.wav", "script.js", "todo.txt", "photo.png"].map((f) => (
-          <div key={f} className="flex flex-col items-center gap-1.5 text-white/70">
+          <div key={f} className="flex min-w-0 flex-col items-center gap-1.5 break-all text-center leading-tight text-white/70">
             <FolderOpen className="h-7 w-7 text-signal/80" />{f}
           </div>
         ))}
@@ -111,10 +111,10 @@ const WINDOW_CONTENT: Record<AppId, React.ReactNode> = {
   ),
   code: (
     <div className="grid grid-cols-2 text-[10px]">
-      <pre className="border-r border-white/5 p-3 font-mono leading-relaxed text-white/80">
+      <pre className="overflow-x-auto border-r border-white/5 p-3 font-mono leading-relaxed text-white/80">
         {`<div id="app">\n  <h1>Hello Novae</h1>\n</div>\n\n<script>\n  console.log("hi");\n</script>`}
       </pre>
-      <div className="p-3"><h1 className="font-display text-lg text-white">Hello Novae</h1></div>
+      <div className="min-w-0 p-3"><h1 className="break-words font-display text-base text-white sm:text-lg">Hello Novae</h1></div>
     </div>
   ),
   settings: (
@@ -147,11 +147,11 @@ function NovaeDesktop() {
         <div className="flex items-center gap-3">
           <span className="text-signal">◆</span>
           <span>{app?.name ?? "Finder"}</span>
-          <span className="text-white/40">File</span>
-          <span className="text-white/40">Edit</span>
-          <span className="text-white/40">View</span>
+          <span className="hidden text-white/40 min-[480px]:inline">File</span>
+          <span className="hidden text-white/40 min-[480px]:inline">Edit</span>
+          <span className="hidden text-white/40 min-[480px]:inline">View</span>
         </div>
-        <span>Dec 22 · 16:11</span>
+        <span className="hidden min-[380px]:inline">Dec 22 · 16:11</span>
       </div>
 
       {/* window */}
@@ -166,7 +166,7 @@ function NovaeDesktop() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="absolute left-1/2 top-[14%] z-10 w-[82%] max-w-[320px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+            className="absolute left-1/2 top-[10%] z-10 w-[86%] max-w-[320px] -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0a101d]/80 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:top-[14%] sm:w-[82%]"
           >
             <div className="flex h-8 items-center gap-1.5 border-b border-white/5 px-3">
               <button onClick={() => setOpen(null)} aria-label="Close" className="h-3 w-3 rounded-full bg-[#ff5f57]" />
@@ -177,7 +177,7 @@ function NovaeDesktop() {
                 {app.name}
               </span>
             </div>
-            <div className="max-h-[220px] min-h-[150px] overflow-hidden">{WINDOW_CONTENT[app.id]}</div>
+            <div className="max-h-[168px] min-h-[118px] overflow-hidden sm:max-h-[220px] sm:min-h-[150px]">{WINDOW_CONTENT[app.id]}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -191,13 +191,13 @@ function NovaeDesktop() {
               onClick={() => setOpen(a.id)}
               title={a.name}
               aria-label={a.name}
-              className="group relative flex flex-col items-center"
+              className="group relative flex shrink-0 flex-col items-center"
             >
               <motion.span
                 whileHover={{ scale: 1.35, y: -6 }}
                 transition={{ type: "spring", stiffness: 400, damping: 18 }}
                 className={cn(
-                  "grid h-7 w-7 place-items-center rounded-[9px] border border-white/10 shadow-lg sm:h-9 sm:w-9",
+                  "grid h-7 w-7 place-items-center rounded-[9px] border border-white/10 shadow-lg min-[360px]:h-8 min-[360px]:w-8 sm:h-9 sm:w-9",
                   open === a.id && "ring-1 ring-white/40"
                 )}
                 style={{ background: `linear-gradient(145deg, ${a.tint}40, rgba(5,9,19,0.95))` }}
@@ -215,8 +215,8 @@ function NovaeDesktop() {
 
 export function NovaeShowcase() {
   return (
-    <section className="container relative z-10 py-28 md:py-36">
-      <div id="novae" className="scroll-mt-28 grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+    <section className="container relative z-10 py-20 sm:py-28 md:py-36">
+      <div id="novae" className="grid scroll-mt-28 items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Reveal className="order-2 lg:order-1">
           <GlowCard radius={24} tilt={false} innerClassName="bg-black">
             <NovaeDesktop />
@@ -232,12 +232,12 @@ export function NovaeShowcase() {
             </div>
           </Reveal>
           <Reveal delay={0.05}>
-            <h2 className="font-display text-6xl font-semibold leading-none tracking-tight text-white sm:text-7xl md:text-8xl">
+            <h2 className="font-display text-5xl font-semibold leading-none tracking-tight text-white sm:text-7xl md:text-8xl">
               Novae<span className="text-signal">-</span>OS
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
               A functional desktop environment that lives in a browser tab. Boot animation, login,
               a real window manager — drag, resize, minimize — a dock, a menu bar, and eight working
               apps, all in pure HTML, CSS and JavaScript.

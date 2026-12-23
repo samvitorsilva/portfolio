@@ -71,16 +71,20 @@ export function VervfyScreenshot({
   className,
   src = "/vervfy-real-screenshot.jpg",
   alt = "Vervfy showing synced lyrics for Don't Stop by JYT with playback controls",
+  eager = false,
 }: {
   className?: string;
   src?: string;
   alt?: string;
+  eager?: boolean;
 }) {
   return (
     <div className={cn("overflow-hidden bg-black", className)}>
       <img
         src={src}
         alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
         className="block h-auto w-full"
       />
     </div>

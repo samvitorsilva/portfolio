@@ -4,21 +4,21 @@ import { Reveal } from "./Primitives";
 
 export function Contact() {
   return (
-    <footer id="contact" className="relative z-10 scroll-mt-28 overflow-hidden border-t border-white/5 pt-28 md:pt-40">
+    <footer id="contact" className="relative z-10 scroll-mt-28 overflow-hidden border-t border-white/5 pt-20 sm:pt-28 md:pt-40">
       <div className="pointer-events-none absolute inset-x-0 bottom-[-40%] -z-10 h-[80%] bg-[radial-gradient(closest-side,rgba(37,99,235,0.35),transparent)]" />
       <div className="container">
         <Reveal>
           <p className="label-mono text-signal">06 / Contact</p>
         </Reveal>
         <Reveal delay={0.05}>
-          <h2 className="mt-6 font-display text-[clamp(2.8rem,8vw,7rem)] font-semibold leading-[0.9] tracking-tight text-white">
+          <h2 className="mt-6 font-display text-[clamp(2.4rem,10vw,7rem)] font-semibold leading-[0.95] tracking-tight text-white">
             Got an idea?
             <br />
             <span className="text-signal-gradient italic">Let's build it whole.</span>
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
-          <p className="mt-8 max-w-md text-lg text-white/60">
+          <p className="mt-8 max-w-md text-base text-white/60 sm:text-lg">
             The fastest way to reach me is on GitHub — open an issue, a discussion, or just say hi.
           </p>
         </Reveal>
@@ -34,10 +34,10 @@ export function Contact() {
                 target="_blank"
                 rel="noreferrer"
                 whileHover={{ y: -4 }}
-                className="glass-sheen group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition-colors hover:border-signal/40 hover:bg-signal/[0.05]"
+                className="glass-sheen group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-colors hover:border-signal/40 hover:bg-signal/[0.05] sm:p-6"
               >
-                <div className="flex items-center gap-4">
-                  <span className="grid h-12 w-12 place-items-center rounded-xl border border-signal/20 bg-signal/[0.06] text-signal">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-signal/20 bg-signal/[0.06] text-signal sm:h-12 sm:w-12">
                     <c.icon className="h-5 w-5" />
                   </span>
                   <div>
@@ -51,7 +51,7 @@ export function Contact() {
           ))}
         </div>
 
-        <div className="mt-24 flex flex-col items-start justify-between gap-4 border-t border-white/5 py-8 font-mono text-[11px] text-muted-foreground sm:flex-row sm:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/5 py-8 font-mono text-[11px] text-muted-foreground sm:mt-24 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Sam Silva</p>
           <p>Built with React, Tailwind & Motion</p>
         </div>

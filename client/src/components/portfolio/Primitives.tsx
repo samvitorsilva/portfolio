@@ -58,7 +58,7 @@ export function GlowCard({
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200, borderRadius: radius }}
-      className={cn("group relative p-px transition-shadow duration-500", className)}
+      className={cn("group relative min-w-0 p-px transition-shadow duration-500", className)}
     >
       {/* travelling border */}
       <div
@@ -125,7 +125,7 @@ export function SectionHeading({
   id?: string;
 }) {
   return (
-    <div id={id} className="mb-14 scroll-mt-28 grid gap-8 md:grid-cols-[180px_1fr]">
+    <div id={id} className="mb-10 scroll-mt-28 grid gap-6 sm:mb-14 sm:gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
       <Reveal className="flex items-start gap-4">
         <span className="label-mono text-signal">{index}</span>
         <div className="w-full">
@@ -135,7 +135,7 @@ export function SectionHeading({
       </Reveal>
       <div>
         <Reveal delay={0.08}>
-          <h2 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl">
+          <h2 className="font-display text-[2rem] font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl sm:leading-[1.05] md:text-6xl">
             {title}
           </h2>
         </Reveal>

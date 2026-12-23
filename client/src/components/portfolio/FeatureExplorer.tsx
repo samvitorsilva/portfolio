@@ -56,8 +56,8 @@ function Preview({ id }: { id: string }) {
           >
             <span className="font-mono text-[11px] text-muted-foreground">0{i + 1}</span>
             <AlbumArt hue={200 + i * 20} className="h-10 w-10 rounded-lg" spinning={false} />
-            <div>
-              <p className="text-sm text-white">{t}</p>
+            <div className="min-w-0">
+              <p className="truncate text-sm text-white">{t}</p>
               <p className="text-[11px] text-muted-foreground">0{i + 2}:14</p>
             </div>
             {i === 0 && <Equalizer bars={5} className="ml-auto" playing={!reduce} />}
@@ -88,9 +88,9 @@ function Preview({ id }: { id: string }) {
     return (
       <div className="flex h-full min-w-0 items-end justify-center gap-3 overflow-hidden p-4 sm:gap-4 sm:p-6">
         <div className="relative">
-          <AlbumArt hue={210} className="h-20 w-20 rounded-xl sm:h-36 sm:w-36 sm:rounded-2xl" />
+          <AlbumArt hue={210} className="h-16 w-16 shrink-0 rounded-xl min-[400px]:h-20 min-[400px]:w-20 sm:h-36 sm:w-36 sm:rounded-2xl" />
         </div>
-        <div className="flex h-full min-w-0 items-end gap-[2px] sm:gap-[4px]">
+        <div className="flex h-full min-w-0 items-end gap-[2px] min-[400px]:gap-[3px] sm:gap-[4px]">
           {Array.from({ length: 22 }).map((_, i) => (
             <motion.span
               key={i}
@@ -128,7 +128,7 @@ export function FeatureExplorer() {
   const feature = FEATURES.find((f) => f.id === active)!;
 
   return (
-    <section className="container relative z-10 py-28 md:py-36">
+    <section className="container relative z-10 py-20 sm:py-28 md:py-36">
       <SectionHeading
         id="explore"
         index="04"
@@ -137,9 +137,9 @@ export function FeatureExplorer() {
         description="Four systems working together. Pick one to look inside."
       />
 
-      <div className="grid gap-8 md:grid-cols-[180px_1fr]">
+      <div className="grid gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
         <div className="hidden md:block" />
-        <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+        <div className="grid min-w-0 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
           <LayoutGroup id="features">
             <div className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
               {FEATURES.map((f) => (
@@ -164,7 +164,7 @@ export function FeatureExplorer() {
             </div>
           </LayoutGroup>
 
-          <GlowCard tilt={false} innerClassName="grid md:grid-cols-[1fr_1.1fr]">
+          <GlowCard tilt={false} className="min-w-0" innerClassName="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={feature.id}
@@ -187,7 +187,7 @@ export function FeatureExplorer() {
                 </ul>
               </motion.div>
             </AnimatePresence>
-            <div className="relative min-h-[340px] overflow-hidden border-t border-white/5 bg-[radial-gradient(circle_at_50%_30%,rgba(37,99,235,0.25),transparent_70%)] md:border-l md:border-t-0">
+            <div className="relative min-h-[300px] overflow-hidden border-t border-white/5 sm:min-h-[340px] bg-[radial-gradient(circle_at_50%_30%,rgba(37,99,235,0.25),transparent_70%)] md:border-l md:border-t-0">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={feature.id}

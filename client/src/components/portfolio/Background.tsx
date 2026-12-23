@@ -17,8 +17,9 @@ function MatrixTrail() {
 
     const pointer = { x: -1000, y: -1000 };
     const current = { x: -1000, y: -1000 };
-    const streams = Array.from({ length: 36 }, (_, index) => ({
-      anchor: (index + 0.5) / 36,
+    const streamCount = window.innerWidth < 640 ? 18 : 36;
+    const streams = Array.from({ length: streamCount }, (_, index) => ({
+      anchor: (index + 0.5) / streamCount,
       phase: Math.random() * 700,
       speed: 0.06 + Math.random() * 0.07,
       length: 7 + (index % 7),

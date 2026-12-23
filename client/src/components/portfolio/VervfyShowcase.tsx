@@ -13,8 +13,8 @@ const HIGHLIGHTS = [
 
 export function VervfyShowcase() {
   return (
-    <section className="container relative z-10 py-28 md:py-36">
-      <div id="vervfy" className="scroll-mt-28 grid items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
+    <section className="container relative z-10 py-20 sm:py-28 md:py-36">
+      <div id="vervfy" className="grid scroll-mt-28 items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div>
           <Reveal>
             <div className="mb-6 flex items-center gap-4">
@@ -23,22 +23,22 @@ export function VervfyShowcase() {
             </div>
           </Reveal>
           <Reveal delay={0.05}>
-            <h2 className="font-display text-6xl font-semibold leading-none tracking-tight text-white sm:text-7xl md:text-8xl">
+            <h2 className="font-display text-5xl font-semibold leading-none tracking-tight text-white sm:text-7xl md:text-8xl">
               Vervfy<span className="text-signal">.</span>
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
               Your personal music player for the web. Upload your own tracks — whole folders if you
               like — and stream them back through a player with synced lyrics, a live visualizer, and
               a library that's actually yours.
             </p>
           </Reveal>
 
-          <div className="mt-10 grid max-w-md grid-cols-3 gap-4">
+          <div className="mt-10 grid max-w-md grid-cols-3 gap-3 sm:gap-4">
             {HIGHLIGHTS.map((h, i) => (
               <Reveal key={h.v} delay={0.15 + i * 0.06}>
-                <p className="font-display text-3xl font-semibold text-white sm:text-4xl">{h.k}</p>
+                <p className="font-display text-2xl font-semibold text-white sm:text-4xl">{h.k}</p>
                 <p className="label-mono mt-1">{h.v}</p>
               </Reveal>
             ))}

@@ -46,10 +46,10 @@ function ContributionGrid({ days }: { days: ContributionDay[] }) {
   for (let i = 0; i < padded.length; i += 7) weeks.push(padded.slice(i, i + 7) as ContributionDay[]);
 
   return (
-    <div className="overflow-x-auto pb-1">
-      <div className="flex gap-[3px]" style={{ minWidth: weeks.length * 13 }}>
+    <div className="-mx-1 min-w-0 max-w-full overflow-x-auto px-1 pb-1">
+      <div className="flex w-max gap-[3px]">
         {weeks.map((w, wi) => (
-          <div key={wi} className="flex flex-col gap-[3px]">
+          <div key={wi} className="flex shrink-0 flex-col gap-[3px]">
             {Array.from({ length: 7 }).map((_, di) => {
               const d = w[di];
               return (
@@ -60,7 +60,7 @@ function ContributionGrid({ days }: { days: ContributionDay[] }) {
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: Math.min(1.2, wi * 0.012 + di * 0.01) }}
-                  className={cn("h-[10px] w-[10px] rounded-[2px]", d?.level === 4 && "shadow-[0_0_8px_#5cc8ff]")}
+                  className={cn("h-[10px] w-[10px] shrink-0 rounded-[2px]", d?.level === 4 && "shadow-[0_0_8px_#5cc8ff]")}
                   style={{ background: d ? LEVEL_BG[d.level] : "transparent" }}
                 />
               );
@@ -75,13 +75,13 @@ function ContributionGrid({ days }: { days: ContributionDay[] }) {
 function RepoCard({ repo }: { repo: GhRepo }) {
   return (
     <a href={repo.html_url} target="_blank" rel="noreferrer" className="block h-full">
-      <GlowCard tilt={false} innerClassName="flex h-full flex-col p-5">
-        <div className="flex items-start justify-between">
-          <p className="font-display text-lg font-semibold text-white">{repo.name}</p>
-          <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-signal" />
+      <GlowCard tilt={false} className="min-w-0" innerClassName="flex h-full flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <p className="min-w-0 break-words font-display text-lg font-semibold text-white">{repo.name}</p>
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-signal" />
         </div>
         <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted-foreground">{repo.description ?? "No description."}</p>
-        <div className="mt-5 flex items-center gap-4 font-mono text-[11px] text-muted-foreground">
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
           {repo.language && (
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-signal" /> {repo.language}
@@ -115,7 +115,7 @@ export function GitHubActivity() {
   const total = days.reduce((a, d) => a + d.count, 0);
 
   return (
-    <section className="container relative z-10 py-28 md:py-36">
+    <section className="container relative z-10 py-20 sm:py-28 md:py-36">
       <SectionHeading
         id="github"
         index="05"
@@ -124,17 +124,17 @@ export function GitHubActivity() {
         description="Pulled live from the public GitHub API — repositories, contributions and the latest activity."
       />
 
-      <div className="grid gap-8 md:grid-cols-[180px_1fr]">
+      <div className="grid gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
         <div className="hidden md:block" />
-        <div className="grid gap-6">
-          <Reveal>
-            <GlowCard tilt={false} innerClassName="p-6 sm:p-8">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+          <Reveal className="min-w-0">
+            <GlowCard tilt={false} className="min-w-0" innerClassName="p-5 sm:p-8">
               <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="label-mono">Contributions · last 365 days</p>
                   <p className="mt-2 font-display text-4xl font-semibold text-white">
                     {data ? total.toLocaleString() : "—"}
-                    <span className="ml-2 text-base font-normal text-muted-foreground">
+                    <span className="mt-1 block text-base font-normal text-muted-foreground sm:ml-2 sm:mt-0 sm:inline">
                       from {data?.user?.public_repos ?? "—"} public repos
                     </span>
                   </p>
@@ -159,18 +159,18 @@ export function GitHubActivity() {
             </GlowCard>
           </Reveal>
 
-          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
               {(data?.repos ?? []).slice(0, 4).map((r, i) => (
-                <Reveal key={r.name} delay={i * 0.06}>
+                <Reveal key={r.name} delay={i * 0.06} className="min-w-0">
                   <RepoCard repo={r} />
                 </Reveal>
               ))}
               {!data && <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />}
             </div>
 
-            <Reveal delay={0.1}>
-              <GlowCard tilt={false} innerClassName="h-full p-6">
+            <Reveal delay={0.1} className="min-w-0">
+              <GlowCard tilt={false} className="min-w-0" innerClassName="h-full p-5 sm:p-6">
                 <p className="label-mono mb-4 flex items-center gap-2">
                   <GitBranch className="h-3.5 w-3.5 text-signal" /> Recent activity
                 </p>

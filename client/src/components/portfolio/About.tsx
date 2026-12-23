@@ -29,7 +29,7 @@ const TIMELINE = [
 
 export function About() {
   return (
-    <section className="container relative z-10 py-28 md:py-40">
+    <section className="container relative z-10 py-20 sm:py-28 md:py-40">
       <SectionHeading
         id="about"
         index="01"
@@ -43,17 +43,17 @@ export function About() {
         description="I'm Sam — a developer who likes to take an idea all the way from the first line of a backend to the last pixel of the interface. Most of my work lives in the browser: players, desktops, apps that feel like apps."
       />
 
-      <div className="grid gap-6 md:grid-cols-[180px_1fr]">
+      <div className="grid gap-6 md:grid-cols-[180px_minmax(0,1fr)]">
         <div className="hidden md:block" />
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="grid gap-4">
             {TRAITS.map((t, i) => (
               <Reveal key={t.title} delay={i * 0.08}>
-                <GlowCard innerClassName="flex gap-5 p-6">
+                <GlowCard innerClassName="flex gap-4 p-5 sm:gap-5 sm:p-6">
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-signal/20 bg-signal/[0.06] text-signal">
                     <t.icon className="h-5 w-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="font-display text-lg font-semibold text-white">{t.title}</h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
                   </div>
